@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>준비 | 엄마의 여든</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#fff;--side:#F7F7F5;--ink:#1F1F1D;--mute:#73726C;--rule:#E6E5E0;--hover:#EDECE8;--link:#2C5FD1;--dot:#F0A22E;--bubble:#F1F0EB;--done:#2E9E6B}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:grid;grid-template-columns:300px 1fr;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo",sans-serif;font-size:16px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.ic{width:34px;height:34px;display:grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--mute);text-decoration:none}
+.ic:hover{background:var(--hover);color:var(--ink)}
+.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* 왼쪽 목록 */
+aside{background:var(--side);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+.tools{display:flex;gap:2px;padding:10px 12px}
+.tools .sp{flex:1}
+.list{flex:1;overflow-y:auto;padding:6px 8px}
+.list button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:15.5px;line-height:1.4}
+.list button:hover{background:var(--hover)}
+.list button[aria-current=true]{background:var(--hover);font-weight:600}
+.list button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list button i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.list button small{flex:none;font-size:13px;color:var(--mute)}
+.list button.fin span{color:var(--mute)}
+.list button.fin small{color:var(--done);font-weight:700}
+.foot{padding:14px 20px 18px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--mute)}
+.foot .bar{height:5px;border-radius:9px;background:var(--rule);overflow:hidden;margin:8px 0 10px}
+.foot .bar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .4s}
+.foot a{color:var(--mute)}
+
+/* 오른쪽 문서 */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.head{display:flex;align-items:center;gap:6px;padding:9px 16px;font-size:15.5px;font-weight:500;min-height:54px}
+.head h1{font-size:inherit;font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head .sp{flex:1}
+.head .dd{font-size:13px;font-weight:700;color:var(--mute);border:1px solid var(--rule);padding:2px 10px;border-radius:99px}
+#menu{display:none}
+details.more{position:relative}
+details.more summary{list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+.pop{position:absolute;top:38px;left:0;z-index:5;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:6px;min-width:190px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.pop a{display:block;padding:7px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:400}
+.pop a:hover{background:var(--hover)}
+.scroll{flex:1;overflow-y:auto;min-height:0}
+.doc{max-width:740px;margin:0 auto;padding:18px 28px 40px}
+.doc p{margin:0 0 18px}
+.doc p.lbl{margin-bottom:8px}
+.doc ul{margin:0 0 22px;padding-left:1.5em}
+.doc li{padding:3px 0}
+.doc a,.lk{color:var(--link);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:0 0 24px;font-size:15.5px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:14px;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.todo{list-style:none;padding:0!important}
+.todo li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:7px 0}
+.todo input[type=checkbox]{appearance:none;width:20px;height:20px;border:1.5px solid #B5B3AB;border-radius:6px;margin-top:4px;cursor:pointer}
+.todo input[type=checkbox]:checked{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.todo label{cursor:pointer}
+.todo small{display:block;color:var(--mute);font-size:14px;line-height:1.5}
+.todo li.off label b{font-weight:400;text-decoration:line-through;color:var(--mute)}
+.todo li.off small{display:none}
+.todo b{font-weight:600}
+.todo em{font-style:normal;font-size:13px;color:var(--mute);margin-left:6px}
+.who{width:5em;padding:3px 8px;border:1px solid var(--rule);border-radius:8px;font-size:14px;text-align:center;background:#fff;margin-top:2px}
+.who::placeholder{color:#B5B3AB}
+.note{display:flex;flex-direction:column;align-items:flex-end;margin:0 0 12px}
+.note div{background:var(--bubble);padding:10px 16px;border-radius:18px;max-width:85%;white-space:pre-wrap}
+.note button{font-size:12.5px;color:var(--mute);background:none;border:0;cursor:pointer;margin-top:2px;padding:2px 6px}
+
+/* 입력창 */
+.comp{padding:0 28px 18px}
+.comp form{max-width:740px;margin:0 auto;border:1px solid var(--rule);border-radius:20px;padding:12px 12px 10px 18px;box-shadow:0 4px 18px rgba(0,0,0,.06);background:#fff}
+.comp form:focus-within{border-color:#B5B3AB}
+.comp textarea{display:block;width:100%;border:0;outline:0;resize:none;background:none;min-height:28px;max-height:140px;line-height:1.6}
+.comp .row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.kind{display:flex;gap:4px;margin-right:auto}
+.kind label{cursor:pointer}
+.kind input{position:absolute;opacity:0}
+.kind span{display:block;font-size:13.5px;padding:4px 12px;border-radius:99px;border:1px solid var(--rule);color:var(--mute)}
+.kind input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.kind input:focus-visible+span{outline:2px solid var(--link);outline-offset:2px}
+.send{width:34px;height:34px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center}
+.send:disabled{background:#D5D3CC;cursor:default}
+.send svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hintline{max-width:740px;margin:8px auto 0;text-align:center;font-size:12.5px;color:var(--mute)}
+
+
+/* 보기 전용, 비밀번호, 올리기 */
+body:not(.edit) .comp,body:not(.edit) #pub{display:none}
+.todo input[type=checkbox]:disabled{cursor:default}
+.todo label{cursor:inherit}
+body.edit .todo label{cursor:pointer}
+.who.ro{border:0;background:var(--bubble);width:auto;padding:3px 10px}
+.note small{font-size:12.5px;color:var(--mute);margin-top:2px;padding:0 6px}
+.foot #stamp{display:block;margin-bottom:8px}
+#pub{display:block;width:100%;margin:0 0 10px;padding:9px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.gate{position:absolute;inset:0;z-index:4;background:var(--bg);display:grid;place-items:center;padding:24px}
+.gate[hidden]{display:none}
+.gate>div{width:100%;max-width:380px}
+.gate h2{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-bottom:6px}
+.gate p{color:var(--mute);margin-bottom:18px}
+.field{display:block;width:100%;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:#fff;margin-bottom:10px}
+.go{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.keep{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:2px 0 14px}
+.msg{min-height:1.7em;font-size:14.5px;margin-top:10px;color:var(--ink)}
+main{position:relative}
+dialog{border:1px solid var(--rule);border-radius:20px;padding:26px;width:min(92vw,420px);margin:auto;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.3)}
+dialog h2{font-size:20px;font-weight:700;margin-bottom:6px}
+dialog p{font-size:14.5px;color:var(--mute);margin-bottom:14px}
+dialog .two{display:flex;gap:8px}
+dialog .two button{flex:1}
+.ghost{padding:12px;border-radius:12px;border:1px solid var(--rule);background:none;cursor:pointer}
+@media(max-width:820px){
+  body{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 auto 0 0;width:min(84vw,320px);z-index:20;translate:-102% 0;transition:translate .28s cubic-bezier(.2,.9,.2,1);box-shadow:0 0 60px rgba(0,0,0,.2)}
+  body.open aside{translate:0 0}
+  body.open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:10}
+  #menu{display:grid}
+  .doc{padding:10px 18px 30px}.comp{padding:0 12px 12px}
+  .head .dd{display:none}
+}
+@media(prefers-reduced-motion:reduce){aside,.foot .bar i{transition:none}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="tools">
+    <button class="ic" id="close" aria-label="목록 닫기"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 3.5v13"/></svg></button>
+    <span class="sp"></span>
+    <a class="ic" href="../index.html" aria-label="잔치 사이트로"><svg viewBox="0 0 20 20"><path d="M3 9.5 10 3.5l7 6M5 8.5v7.5h10V8.5"/></svg></a>
+  </div>
+  <nav class="list" id="list" aria-label="준비 주제"></nav>
+  <div class="foot"><span id="stamp"></span><button id="pub">올리기</button><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div><a href="../index.html">잔치 사이트로 돌아가기</a></div>
+</aside>
+
+<main>
+  <header class="head">
+    <button class="ic" id="menu" aria-label="목록 열기"><svg viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h9"/></svg></button>
+    <h1 id="title"></h1>
+    <details class="more"><summary class="ic" aria-label="더 보기"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="10" r=".8"/><circle cx="10" cy="10" r=".8"/><circle cx="15.5" cy="10" r=".8"/></svg></summary>
+      <div class="pop"><a href="../index.html">잔치 사이트 열기</a><a href="tel:051-749-7437">식당에 전화하기</a><a href="http://place.map.kakao.com/21335696" target="_blank" rel="noopener">지도 열기</a></div></details>
+    <span class="sp"></span><span class="dd" id="dd"></span>
+  </header>
+  <div class="gate" id="gate" hidden><div>
+    <h2>준비 상황</h2>
+    <p>가족에게 받은 비밀번호를 넣으면 열립니다.</p>
+    <form id="gf">
+      <input class="field" id="gpw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password" required>
+      <label class="keep"><input type="checkbox" id="keep" checked>이 기기에서 기억하기</label>
+      <button class="go">열기</button>
+    </form>
+    <p class="msg" id="gmsg" role="status"></p>
+  </div></div>
+  <div class="scroll" id="scroll"><article class="doc" id="doc"></article></div>
+  <div class="comp">
+    <form id="f">
+      <textarea id="t" rows="1" placeholder="이 주제에 메모나 할 일 남기기" aria-label="메모나 할 일"></textarea>
+      <div class="row">
+        <div class="kind"><label><input type="radio" name="k" value="note" checked><span>메모</span></label><label><input type="radio" name="k" value="task"><span>할 일</span></label></div>
+        <button class="send" id="send" disabled aria-label="남기기"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
+      </div>
+    </form>
+    <p class="hintline">이 컴퓨터에 저장됩니다. 왼쪽 아래 올리기를 눌러야 다른 사람에게 보입니다</p>
+  </div>
+</main>
+
+<dialog id="dlg"><form id="pf">
+  <h2>준비 상황 올리기</h2>
+  <p>지금 내용을 비밀번호로 잠가 파일 하나로 저장합니다. 8자 이상, 가족만 아는 긴 문장을 권합니다. 비밀번호를 바꾸면 보는 사람 모두에게 새로 알려야 합니다.</p>
+  <input class="field" id="pw1" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="new-password" required>
+  <input class="field" id="pw2" type="password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" autocomplete="new-password" required>
+  <div class="two"><button type="button" class="ghost" id="pcancel">닫기</button><button class="go">잠가서 저장</button></div>
+  <p class="msg" id="pmsg" role="status"></p>
+</form></dialog>
+<script>
+const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const WHEN={done:'',now:'지금 바로',m1:'1월 중',w1:'1월 29일까지',d1:'2월 4일',day:'2월 5일'},ORDER=Object.keys(WHEN);
+let BASE=[],TOPICS=[],ST={s:{},who:{},extra:[],notes:{}},EDIT=false,UPDATED=null,cur='all';
+const save=()=>{if(EDIT)LS.setItem('p80-prep',JSON.stringify(ST))};
+const topicOfExtra=t=>t.topic||(t.cat==='식당'?'resv':t.cat==='당일'?'day':'gift');
+const byId=id=>BASE.find(t=>t.id===id);
+const tasksOf=tp=>tp.id==='all'?BASE.concat(ST.extra):tp.tasks.map(byId).filter(Boolean).concat(ST.extra.filter(t=>topicOfExtra(t)===tp.id));
+const stat=t=>ST.s[t.id]||t.s||'todo',isDone=t=>stat(t)==='done';
+const days=Math.ceil((new Date(2027,1,5)-new Date().setHours(0,0,0,0))/864e5),DD=days>0?'D-'+days:days===0?'오늘':'D+'+(-days);
+const when=iso=>{const d=new Date(iso);return `${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}시 ${String(d.getMinutes()).padStart(2,'0')}분`};
+const go=id=>{cur=id;if(EDIT){ST.cur=id;save()}document.body.classList.remove('open');render();$('scroll').scrollTop=0};
+
+function todoList(list){const ul=el('ul','todo');list.forEach(t=>{const li=el('li',isDone(t)?'off':''),c=el('input');c.type='checkbox';c.id='c-'+t.id;c.checked=isDone(t);c.disabled=!EDIT;c.onchange=()=>{ST.s[t.id]=c.checked?'done':'todo';save();render()};
+    const l=el('label');l.htmlFor=c.id;l.append(el('b','',t.t));if(!isDone(t)&&WHEN[t.when])l.append(el('em','',WHEN[t.when]+(t.call?', 전화로':'')));if(t.n)l.append(el('small','',t.n));
+    li.append(c,l);
+    if(EDIT){const w=el('input','who');w.placeholder='담당';w.maxLength=6;w.value=ST.who[t.id]||'';w.setAttribute('aria-label',t.t+' 담당');w.oninput=()=>{ST.who[t.id]=w.value;save()};li.append(w)}
+    else if(ST.who[t.id])li.append(el('span','who ro',ST.who[t.id]));
+    ul.append(li)});return ul}
+function tableOf(tb){const t=el('table'),tr=el('tr');tb.head.forEach(h=>tr.append(el('th','',h)));t.append(tr);tb.rows.forEach(r=>{const x=el('tr');r.forEach(v=>{if(v instanceof Node){const d=el('td');d.append(v);x.append(d)}else x.append(el('td','',v))});t.append(x)});return t}
+function lead(b,rest){const p=el('p');p.append(el('b','',b),' '+rest);return p}
+
+function render(){const all=BASE.concat(ST.extra),dn=all.filter(isDone).length,tp=TOPICS.find(t=>t.id===cur)||TOPICS[0],doc=$('doc');if(!tp)return;
+  $('dd').textContent=DD;$('title').textContent=tp.id==='all'?'어머니 팔순 잔치 준비':tp.name;
+  $('ptxt').textContent=`${all.length}개 중 ${dn}개 끝`;$('pbar').style.width=dn/all.length*100+'%';
+  $('stamp').textContent=EDIT?'편집 중, 이 컴퓨터 전용':UPDATED?when(UPDATED)+'에 올린 내용':'';
+  $('list').replaceChildren(...TOPICS.map(t=>{const ts=tasksOf(t),left=ts.filter(x=>!isDone(x)),b=el('button',t.id!=='all'&&!left.length?'fin':'');b.setAttribute('aria-current',t.id===tp.id);b.append(el('span','',t.name));
+    if(t.id!=='all'){if(!left.length)b.append(el('small','','끝'));else if(left.some(x=>x.when==='now'))b.append(el('i'));else b.append(el('small','',left.length))}
+    b.onclick=()=>go(t.id);return b}));
+  doc.replaceChildren();
+  if(tp.id==='all'){const now=all.filter(t=>t.when==='now'&&!isDone(t));
+    doc.append(lead(`${DD}, 할 일 ${all.length}개 중 ${dn}개가 끝났습니다.`,now.length?'지금 막힌 것은 대부분 식당에 전화 한 통이면 풀립니다.':'급한 일은 없습니다. 아래 표에서 다음 마감을 확인하세요.'));
+    if(now.length)doc.append(el('p','lbl','지금 할 일:'),todoList(now));
+    doc.append(el('p','lbl','주제별 현황:'));
+    doc.append(tableOf({head:['주제','남은 일','다음 마감'],rows:TOPICS.slice(1).map(t=>{const left=tasksOf(t).filter(x=>!isDone(x)).sort((a,b)=>ORDER.indexOf(a.when)-ORDER.indexOf(b.when)),k=el('button','lk',t.name);k.onclick=()=>go(t.id);
+      return[k,left.length?left.length+'개':'모두 끝',left.length?`${left[0].t} (${WHEN[left[0].when]})`:'']})}));
+  }else{
+    doc.append(lead(...tp.lead));
+    if(tp.facts&&tp.facts.length){const ul=el('ul');tp.facts.forEach(([b,r])=>{const li=el('li');li.append(el('b','',b+': '));if(b==='전화'){const a=el('a','',r);a.href='tel:'+r;li.append(a)}else li.append(r);ul.append(li)});doc.append(el('p','lbl','정해진 것:'),ul)}
+    if(tp.table){if(tp.table.cap)doc.append(el('p','lbl',tp.table.cap));doc.append(tableOf(tp.table))}
+    doc.append(el('p','lbl','할 일:'),todoList(tasksOf(tp).sort((a,b)=>isDone(a)-isDone(b))));
+  }
+  const notes=ST.notes[tp.id]||[];if(notes.length)doc.append(el('p','lbl','메모:'));
+  notes.forEach((n,i)=>{const o=typeof n==='string'?{t:n}:n,w=el('div','note'),d=el('div','',o.t);w.append(d);if(o.at)w.append(el('small','',when(o.at)));
+    if(EDIT){const x=el('button','','지우기');x.onclick=()=>{notes.splice(i,1);save();render()};w.append(x)}doc.append(w)});
+}
+
+/* 암호화: 비밀번호로 만든 열쇠(PBKDF2)로 AES-GCM */
+const enc=new TextEncoder(),dec=new TextDecoder(),ITER=310000;
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyOf(pw,salt,iter){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await keyOf(pw,salt,ITER);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))));return{v:1,iter:ITER,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function unseal(box,pw){const k=await keyOf(pw,unb64(box.salt),box.iter||ITER);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct))))}
+
+/* 편집 (이 컴퓨터) */
+function startEdit(){EDIT=true;document.body.classList.add('edit');BASE=window.SEED.BASE;TOPICS=window.SEED.TOPICS;
+  ST=Object.assign({s:{},who:{},extra:[],notes:{}},JSON.parse(LS.getItem('p80-prep')||'{}'));cur=ST.cur&&TOPICS.some(t=>t.id===ST.cur)?ST.cur:'all';$('gate').hidden=true;render()}
+const ta=$('t'),send=$('send');
+ta.oninput=()=>{send.disabled=!ta.value.trim();ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
+ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
+$('f').onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(!v||!EDIT)return;const kind=document.querySelector('[name=k]:checked').value;
+  if(kind==='task')ST.extra.push({id:'x'+Date.now(),topic:cur==='all'?'gift':cur,when:'m1',t:v.slice(0,40),n:''});else(ST.notes[cur]=ST.notes[cur]||[]).push({t:v,at:new Date().toISOString()});
+  save();ta.value='';ta.oninput();render();if(kind==='note')$('scroll').scrollTop=1e6};
+$('pub').onclick=()=>{$('pmsg').textContent='';$('pw1').value=$('pw2').value='';$('dlg').showModal()};
+$('pcancel').onclick=()=>$('dlg').close();
+$('pf').onsubmit=async e=>{e.preventDefault();const a=$('pw1').value,b=$('pw2').value,msg=$('pmsg');
+  if(a.length<8){msg.textContent='비밀번호는 8자 이상으로 정해 주세요.';return}
+  if(a!==b){msg.textContent='두 칸의 비밀번호가 다릅니다.';return}
+  if(!crypto.subtle){msg.textContent='이 브라우저에서는 암호화를 쓸 수 없습니다. 크롬으로 열어 주세요.';return}
+  msg.textContent='암호화하는 중입니다.';
+  const {cur:_c,...st}=ST,text=JSON.stringify(await seal({updated:new Date().toISOString(),BASE,TOPICS,ST:st},a));
+  try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:'data.enc.json',id:'p80prep',types:[{description:'암호화된 준비 내용',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(text);await w.close();
+      msg.textContent='저장했습니다. party/prep 폴더의 data.enc.json 이 맞는지 확인하고, Claude에게 "준비 상황 올려줘"라고 하세요.'}
+    else{const l=el('a');l.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));l.download='data.enc.json';l.click();msg.textContent='내려받은 data.enc.json 을 party/prep 폴더로 옮긴 뒤, Claude에게 "준비 상황 올려줘"라고 하세요.'}
+  }catch(err){msg.textContent=err.name==='AbortError'?'저장을 취소했습니다.':'저장하지 못했습니다: '+err.message}
+  $('pw1').value=$('pw2').value=''};
+
+/* 보기 (비밀번호) */
+let BOX=null;
+async function startView(){const g=$('gate');g.hidden=false;
+  try{const r=await fetch('data.enc.json',{cache:'no-store'});if(!r.ok)throw 0;BOX=await r.json()}catch(e){$('gmsg').textContent='아직 올린 준비 내용이 없습니다.';$('gf').hidden=true;return}
+  const saved=LS.getItem('p80-pw');if(saved&&await unlock(saved,true))return;$('gpw').focus()}
+async function unlock(pw,quiet){try{const d=await unseal(BOX,pw);BASE=d.BASE;TOPICS=d.TOPICS;ST=Object.assign({s:{},who:{},extra:[],notes:{}},d.ST);UPDATED=d.updated;$('gate').hidden=true;render();return true}
+  catch(e){if(!quiet)$('gmsg').textContent='비밀번호가 맞지 않습니다.';else LS.removeItem('p80-pw');return false}}
+$('gf').onsubmit=async e=>{e.preventDefault();const pw=$('gpw').value;$('gmsg').textContent='여는 중입니다.';if(await unlock(pw)){if($('keep').checked)LS.setItem('p80-pw',pw);$('gpw').value=''}};
+
+$('menu').onclick=()=>document.body.classList.add('open');$('close').onclick=()=>document.body.classList.remove('open');
+document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('aside')&&!e.target.closest('#menu'))document.body.classList.remove('open');const m=document.querySelector('details.more');if(m.open&&!e.target.closest('details.more'))m.open=false});
+/* 이 컴퓨터에서 열면 편집, 인터넷에서 열면 보기 */
+const local=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
+if(local&&!location.search.includes('view')){const s=document.createElement('script');s.src='../local/seed.js';s.onload=startEdit;s.onerror=startView;document.head.append(s)}else startView();
+</script>
+</body>
+</html>

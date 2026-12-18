@@ -1,0 +1,5 @@
+# 올리지 않는 것: 준비 내용 원본, 예전 데모
+local/
+demos/
+.DS_Store
+.claude/
