@@ -500,10 +500,25 @@ function shopView(tp){const S=tp.shop,w=el('div'),pick=ST.decoPick,mxR=Math.max(
   if(S.note)w.append(el('p','cap',S.note));
   return w}
 
+/* 클럽 조선: 누구 이름으로 가입할지, 연회비와 받는 혜택 비교 */
+function clubView(tp){const C=tp.club,w=el('div'),u=C.unit||'만원',list=ppl(),who=ST.clubWho,ct=TOPICS.find(t=>t.courses);
+  if(ct){const c=ct.courses,n=headN()[0],k=costOf(c,ST.course??(c.opts.length-1),n),save=k.full-k.off,get=save+(C.coupon||0),mx=Math.max(get,C.fee);
+    w.append(H(`<section class="tile est" style="margin-bottom:12px"><span class="lbl">연회비와 받는 혜택, ${n}명이 ${esc(c.opts[ST.course??(c.opts.length-1)][0])}를 먹을 때</span>
+      <div class="bars"><div><span>연회비</span><em><i style="width:${C.fee/mx*100}%;background:#B5B3AB"></i></em><b>${C.fee}${esc(u)}</b></div>
+      <div class="sel"><span>셔블 할인 ${k.pct}%</span><em><i style="width:${save/mx*100}%"></i></em><b>${save}${esc(u)}</b></div>
+      <div class="sel"><span>할인 + 금액 할인권</span><em><i style="width:${get/mx*100}%"></i></em><b>${get}${esc(u)}</b></div></div>
+      <p class="cap">${get===C.fee?'할인과 할인권을 합치면 연회비와 같습니다.':get>C.fee?`할인과 할인권을 함께 쓰면 연회비보다 ${get-C.fee}${esc(u)} 더 받습니다.`:`할인과 할인권을 합쳐도 연회비보다 ${C.fee-get}${esc(u)} 적습니다.`} 숙박권과 콜키지 이용권은 빠진 계산이고, 할인권과 할인을 함께 쓸 수 있는지는 식당에 확인 중입니다.</p></section>`))}
+  w.append(el('p','lbl',who?`${who} 이름으로 가입합니다`:(EDIT?'가입할 사람을 누르세요':'누구 이름으로 가입할지 아직 정하지 않았습니다')));
+  const box=el('div','bals');list.forEach(p=>{const g=grpOf(p.n),on=who===p.n,b=el('button','bal'+(on?' on':''));b.type='button';b.style.setProperty('--c',g.c);b.style.setProperty('--t',g.t);b.setAttribute('aria-pressed',on);b.disabled=!EDIT;
+    b.append(el('i','',on?'✓':mono(p.n)),el('span','',p.n),el('small','',on?'가입할 사람':p.on?'참석':'미정'));b.onclick=()=>{ST.clubWho=on?undefined:p.n;save();render()};const wr=el('div','balw');wr.append(b);box.append(wr)});
+  w.append(box);
+  if(C.url)w.append(H(`<p class="cap"><a href="${esc(C.url)}" target="_blank" rel="noopener">클럽 조선 골드 안내 보기</a></p>`));
+  return w}
+
 function peopleView(tp){const P=tp.people,list=ppl(),n=list.filter(p=>p.on).length,M=P.reserved,w=el('div');
   const msg=n===M?`예약한 ${M}명과 딱 맞습니다`:n<M?`예약한 ${M}명보다 ${M-n}명 적습니다`:`예약한 ${M}명보다 ${n-M}명 많습니다`;
   w.append(H(`<div class="bento"><section class="tile dark c5"><span class="lbl">참석</span><div class="num">${n}<small>명</small></div><span>${msg}</span></section>
-    <section class="tile c7"><span class="lbl">자리 ${M}개 중 ${Math.min(n,M)}개 참</span>${seats(n,M)}<div class="chips">${P.min?`<span class="tag ${n<P.min?'hot':''}">최소 ${P.min}명${n<P.min?', '+(P.min-n)+'명 더 필요':' 채움'}</span>`:''}${(P.tiers||[]).map(([a,b,l])=>`<span class="tag ${n>=a&&n<=b?'on':''}">${a===b?a+'명':a+'명 이상'} ${esc(l)}</span>`).join('')}</div></section></div>`));
+    <section class="tile c7"><span class="lbl">자리 ${M}개 중 ${Math.min(n,M)}개 참</span>${seats(n,M)}<div class="chips">${P.min?`<span class="tag ${n<P.min?'hot':''}">최소 ${P.min}명${n<P.min?', '+(P.min-n)+'명 더 필요':' 채움'}</span>`:''}${(P.tiers||[]).map(([a,b,l])=>`<span class="tag ${n>=a&&n<=b?'on':''}">${a===1?b+'명 이하':a===b?a+'명':a+'명 이상'} ${esc(l)}</span>`).join('')}</div></section></div>`));
   const rank=n=>n===P.hero?-1:(()=>{const k=(P.groups||[]).findIndex(g=>g.names.includes(n));return k<0?99:k})(),ord=list.map((p,i)=>[p,i]).sort((a,b)=>rank(a[0].n)-rank(b[0].n)||a[1]-b[1]).map(x=>x[0]);
   const box=el('div','bals');ord.forEach(p=>{const hero=P.hero===p.n,g=grpOf(p.n),b=el('button','bal'+(p.on?' on':''));b.type='button';b.style.setProperty('--c',g.c);b.style.setProperty('--t',g.t);b.setAttribute('aria-pressed',!!p.on);b.disabled=!EDIT||hero;b.append(el('i','',mono(p.n)),el('span','',p.n),el('small','',hero?'오늘의 주인공':p.on?'참석':'미정'));b.onclick=()=>{p.on=!p.on;save();render()};
     const wr=el('div','balw'+(hero?' star':''));wr.append(b);if(EDIT&&!hero){const x=el('button','balx','×');x.type='button';x.setAttribute('aria-label',p.n+' 빼기');x.onclick=()=>{list.splice(list.indexOf(p),1);save();render()};wr.append(x)}box.append(wr)});
@@ -537,6 +552,7 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
   if(tp.people)doc.append(peopleView(tp));
   if(tp.courses)doc.append(courseView(tp));
   if(tp.gear)doc.append(gearView(tp));
+  if(tp.club)doc.append(clubView(tp));
   if(tp.shop)doc.append(shopView(tp));
   if(tp.pics){const g=gallery(tp.pics);if(g)doc.append(g)}
   const f=el('div','facts');
