@@ -146,6 +146,28 @@ select.who{width:auto;max-width:7.5em;cursor:pointer;appearance:none;padding:3px
 .form .v{font-weight:600}.form .v.no{color:#B5B3AB}
 @media(max-width:600px){.form>div{grid-template-columns:1fr;gap:6px}.tile.dark.top{gap:14px 18px}.top .pr b{font-size:21px}.sum .per b{font-size:24px}.tile.dark.sum{grid-template-columns:1fr}.sum .per{text-align:left}}
 
+/* 진행 순서, 옷 색 */
+.prog{position:relative;margin-top:8px}
+.pg{display:grid;grid-template-columns:4.2em 18px 1fr auto;gap:12px;align-items:start;padding:10px 0}
+.pg time{font-weight:800;font-variant-numeric:tabular-nums;padding-top:1px}
+.pg>i{position:relative;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--c0)}
+.pg>i::after{content:"";position:absolute;left:5px;top:14px;width:2px;height:calc(100% + 30px);background:var(--rule)}
+.pg:last-child>i::after{display:none}
+.pg b{display:block;font-weight:700}
+.pg small{display:block;font-size:13px;color:var(--mute)}
+.pg .who{margin-top:0}
+.dress{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:12px}
+.dr{all:unset;box-sizing:border-box;cursor:pointer;display:block;border:1.5px solid var(--rule);border-radius:22px;padding:16px;background:#fff}
+.dr:disabled{cursor:default}
+.dr:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.dr[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
+.dr .sw{display:flex;height:74px;border-radius:14px;overflow:hidden;border:1px solid var(--rule)}
+.dr .sw i{flex:1}
+.dr .sw i:last-child{flex:.55;position:relative}
+.dr b{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:17px;font-weight:700}
+.dr b em{font-style:normal;font-size:12.5px;padding:2px 9px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;align-self:center}
+.dr p{font-size:13.5px;color:var(--mute);margin-top:4px;line-height:1.45}
+
 /* 보기 전용, 비밀번호, 올리기 */
 body:not(.edit) .comp,body:not(.edit) #pub{display:none}
 .todo input[type=checkbox]:disabled{cursor:default}
@@ -634,6 +656,20 @@ function formView(tp){const s=el('section','tile'),F=(ST.form=ST.form||{})[tp.id
     if(EDIT){const i=el('input');i.id=id;i.placeholder=ph||'';i.value=F[k]||'';i.onchange=()=>{F[k]=i.value.trim();save()};r.append(i)}else r.append(el('span','v'+(F[k]?'':' no'),F[k]||'아직 모름'));box.append(r)});
   s.append(box);return s}
 
+/* 진행 순서: 순서마다 맡을 사람 */
+function progView(tp){const s=el('section','tile'),box=el('div','prog');ST.prog=ST.prog||{};s.append(el('span','lbl','순서'));
+  tp.prog.forEach(([tm,n,note],i)=>{const r=el('div','pg'),k='p'+i,wv=ST.prog[k]||'',dot=el('i');dot.style.setProperty('--c0',BC[i%BC.length]);const tx=el('div');tx.append(el('b','',n));if(note)tx.append(el('small','',note));
+    r.append(el('time','',hl(tm)),dot,tx);
+    if(EDIT){const w=el('select','who'+(wv?' set':''));w.append(new Option('맡을 사람',''));const ns=workers();if(wv&&!ns.includes(wv))ns.push(wv);ns.forEach(x=>w.append(new Option(x,x)));w.value=wv;if(wv)tint(w,wv);w.setAttribute('aria-label',n+' 맡을 사람');w.onchange=()=>{ST.prog[k]=w.value;save();render()};r.append(w)}
+    else r.append(wv?tint(el('span','who ro set',wv),wv):el('span','who ro','미정'));box.append(r)});
+  s.append(box);const left=tp.prog.filter((_,i)=>!ST.prog['p'+i]).length;s.append(el('p','cap',left?`맡을 사람이 아직 없는 순서 ${left}개`:'모든 순서에 맡을 사람이 있습니다.'));return s}
+
+/* 가족사진 옷 색 고르기 */
+function dressView(tp){const w=el('div','dress'),pick=ST.dressPick;
+  tp.dress.forEach(o=>{const on=pick===o.id,b=H(`<button type="button" class="dr" aria-pressed="${on}"><div class="sw">${o.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><b>${esc(o.n)}${on?'<em>정함</em>':''}</b><p>${esc(o.d)}</p></button>`);
+    b.disabled=!EDIT;b.onclick=()=>{ST.dressPick=on?undefined:o.id;save();render()};w.append(b)});
+  const f=el('div');f.append(el('p','lbl',pick?'정한 옷 색입니다. 맨 오른쪽 색은 엄마 옷':(EDIT?'마음에 드는 색을 누르세요. 맨 오른쪽 색은 엄마 옷':'아직 정하지 않았습니다. 맨 오른쪽 색은 엄마 옷')),w);return f}
+
 function overview(doc,all,dn){const now=all.filter(t=>t.when==='now'&&!isDone(t)),remain=all.length-dn,calls=now.length&&now.every(t=>t.call),d=Math.max(days,0);
   if(!EDIT&&UPDATED)doc.append(el('p','upd',when(UPDATED)+'에 올린 내용입니다'));
   doc.append(H(`<p class="say">${TODAY?'오늘이 잔치날입니다. 남은 일 <b>'+remain+'개</b>.':`잔치까지 <b>${d}일</b>, 할 일 <b>${remain}개</b>가 남았습니다.`}${now.length?` 그중 <mark>${now.length}개</mark>는 ${calls?'식당에 전화 한 통이면 끝납니다.':'지금 바로 할 수 있습니다.'}`:' 급한 일은 없습니다.'}</p>`));
@@ -672,6 +708,8 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
   if(tp.club)doc.append(clubView(tp));
   if(tp.money)doc.append(moneyView(tp));
   if(tp.form)doc.append(formView(tp));
+  if(tp.prog)doc.append(progView(tp));
+  if(tp.dress)doc.append(dressView(tp));
   if(tp.shop)doc.append(shopView(tp));
   if(tp.pics){const g=gallery(tp.pics);if(g)doc.append(g)}
   const f=el('div','facts');
