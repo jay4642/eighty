@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>엄마의 여든</title>
-<meta name="description" content="2027년 2월 5일 저녁 6시, 해운대에서 엄마의 여든 번째 생일을 축하합니다.">
+<title>사랑하는 엄마 이승순의 여든</title>
+<meta name="description" content="2027년 2월 5일 저녁 6시, 해운대에서 사랑하는 엄마 이승순의 여든 번째 생일을 축하합니다.">
 <meta name="theme-color" content="#1A22C9">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="엄마의 여든">
+<meta property="og:title" content="사랑하는 엄마 이승순의 여든">
 <meta property="og:description" content="2027년 2월 5일 금요일 저녁 6시, 해운대에서 만나요.">
 <meta property="og:image" content="https://jay4642.github.io/eighty/og.png">
 <meta property="og:url" content="https://jay4642.github.io/eighty/">
@@ -91,17 +91,21 @@ footer a{color:inherit}
 body.party>section,body.party>.top,body.party>.dots,body.party>footer{visibility:hidden}
 body.party{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.hint::before{animation:none}html{scroll-behavior:auto}}
+/* 첫 화면 이름 */
+#s1 h1{font-size:clamp(30px,3.6vw,50px)}
+.k{display:block;font-size:.42em;font-weight:500;letter-spacing:-.02em;margin-bottom:.25em;opacity:.9}
+.nm{display:block;font-size:clamp(92px,12.5vw,200px);font-weight:900;letter-spacing:-.07em;line-height:.92;margin:.08em 0 .12em -.04em;background:linear-gradient(100deg,var(--hot) 5%,var(--sun) 55%,var(--mint) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,93,162,.35))}
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
-<header class="top"><span>엄마의 여든 <b id="dd"></b></span><span><a class="mini" href="prep/index.html" style="text-decoration:none">준비</a><button class="mini" id="go">잔치 화면</button></span></header>
+<header class="top"><span>사랑하는 엄마 이승순 <b id="dd"></b></span><span><a class="mini" href="prep/index.html" style="text-decoration:none">준비</a><button class="mini" id="go">잔치 화면</button></span></header>
 <nav class="dots" id="dots" aria-label="장 이동">
   <a href="#s1" aria-label="처음"></a><a href="#s2" aria-label="날짜와 장소"></a><a href="#s3" aria-label="그날의 흐름"></a><a href="#s4" aria-label="한 단어"></a><a href="#s5" aria-label="사진을 빛으로"></a><a href="#s7" aria-label="참석"></a>
 </nav>
 
 <section id="s1" data-shape="80"><div>
-  <h1>엄마의 <b>여든 번째</b> 생일입니다</h1>
+  <h1><span class="k">사랑하는 엄마</span><b class="nm">이승순</b>여든 번째 생일입니다</h1>
   <p class="lead">빛 알갱이가 모여 숫자가 됩니다. 손가락이나 마우스로 흩뜨리고, 톡 눌러 터뜨려 보세요.</p>
   <span class="hint">아래로 내리면 모양이 바뀝니다</span>
 </div></section>
@@ -202,7 +206,7 @@ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
 addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')mx=my=-999});document.addEventListener('pointerleave',()=>{mx=my=-999});
 cv.addEventListener('pointerdown',e=>{for(const p of P){const dx=p.x-e.clientX,dy=p.y-e.clientY,d=Math.hypot(dx,dy)||1;if(d<260){const f=(260-d)/260*26;p.vx+=dx/d*f;p.vy+=dy/d*f}}});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,150)});
-(document.fonts?document.fonts.load(`900 100px ${FONT}`,'80엄마'):Promise.resolve()).catch(()=>{}).finally(()=>{size();if(!still)frame()});
+(document.fonts?document.fonts.load(`900 100px ${FONT}`,'80엄마이승순'):Promise.resolve()).catch(()=>{}).finally(()=>{size();if(!still)frame()});
 
 /* 스크롤로 모양 바꾸기 */
 const secs=[...document.querySelectorAll('section')],dots=[...document.querySelectorAll('#dots a')];
@@ -233,7 +237,7 @@ $('ics').onclick=()=>{const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//palsun
 
 /* 잔치 화면 */
 let timer,idx=0;
-function show(){const list=[{t:'80',c:'엄마의 <b>여든 번째</b> 생일'},...(img?[{img,c:'우리 <b>엄마</b>'}]:[]),{t:'엄마',c:'여든 해 동안 <b>고맙습니다</b>'},...S.words.map(o=>({t:o.w,c:o.n?`<b>${o.n.replace(/[<&]/g,'')}</b>의 한 단어`:'가족의 한 단어'})),{t:'♥',c:'<b>사랑합니다</b>'}];
+function show(){const list=[{t:'이승순',c:'사랑하는 엄마 <b>이승순</b>'},{t:'80',c:'<b>이승순</b>의 여든 번째 생일'},...(img?[{img,c:'우리 <b>엄마</b>'}]:[]),{t:'엄마',c:'여든 해 동안 <b>고맙습니다</b>'},...S.words.map(o=>({t:o.w,c:o.n?`<b>${o.n.replace(/[<&]/g,'')}</b>의 한 단어`:'가족의 한 단어'})),{t:'♥',c:'<b>사랑합니다</b>'}];
   const s=list[idx++%list.length];aim(s);$('cap').innerHTML=s.c}
 function start(){party=true;document.body.classList.add('party');$('stage').hidden=false;idx=0;scrollTo(0,0);
   (document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():Promise.reject()).catch(()=>{}).finally(()=>setTimeout(()=>{size();show();timer=setInterval(show,6000)},250))}
