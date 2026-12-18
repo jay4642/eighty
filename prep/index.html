@@ -169,7 +169,7 @@ select.who{width:auto;max-width:7.5em;cursor:pointer;appearance:none;padding:3px
 .dr p{font-size:13.5px;color:var(--mute);margin-top:4px;line-height:1.45}
 
 /* 보기 전용, 비밀번호, 올리기 */
-body:not(.edit) .comp,body:not(.edit) #pub{display:none}
+body:not(.edit) .comp,body:not(.edit) #pub,body.sync #pub{display:none}
 .todo input[type=checkbox]:disabled{cursor:default}
 .todo label{cursor:inherit}
 body.edit .todo label{cursor:pointer}
@@ -440,7 +440,7 @@ dialog .two button{flex:1}
         <button class="send" id="send" disabled aria-label="남기기"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
       </div>
     </form>
-    <p class="hintline">이 컴퓨터에 저장됩니다. 왼쪽 아래 올리기를 눌러야 다른 사람에게 보입니다</p>
+    <p class="hintline" id="hint">이 컴퓨터에 저장됩니다. 왼쪽 아래 올리기를 눌러야 다른 사람에게 보입니다</p>
   </div>
 </main>
 
@@ -459,7 +459,7 @@ const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const WHEN={done:'',now:'지금 바로',m1:'1월 중',w1:'1월 29일까지',d1:'2월 4일',day:'2월 5일'},ORDER=Object.keys(WHEN);
 let BASE=[],TOPICS=[],ST={s:{},who:{},extra:[],notes:{}},EDIT=false,UPDATED=null,cur='all';
-const save=()=>{if(!EDIT)return;try{LS.setItem('p80-prep',JSON.stringify(ST))}catch(e){alert('이 컴퓨터의 저장 공간이 찼습니다. 사진을 몇 장 빼 주세요.');return false}return true};
+const save=()=>{if(!EDIT)return;if(syncOn()&&diff(SYNCED||{},ST).length)queue();try{LS.setItem('p80-prep',JSON.stringify(ST))}catch(e){if(syncOn())return true;alert('이 컴퓨터의 저장 공간이 찼습니다. 사진을 몇 장 빼 주세요.');return false}return true};
 const topicOfExtra=t=>t.topic||(t.cat==='식당'?'resv':t.cat==='당일'?'day':'gift');
 const byId=id=>BASE.find(t=>t.id===id);
 const gearList=tp=>{if(!ST.gear)ST.gear=(tp.gear||[]).map((g,i)=>Object.assign({id:'g'+i,who:'',ok:false},g));return ST.gear};
@@ -726,7 +726,7 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
 function render(){const all=BASE.concat(ST.extra),dn=all.filter(isDone).length,tp=TOPICS.find(t=>t.id===cur)||TOPICS[0],doc=$('doc');if(!tp)return;
   $('dd').textContent=DD;$('title').textContent=tp.id==='all'?'어머니 팔순 잔치 준비':tp.name;
   $('ptxt').textContent=`${all.length}개 중 ${dn}개 끝`;$('pbar').style.width=dn/all.length*100+'%';
-  $('stamp').textContent=EDIT?'편집 중, 이 컴퓨터 전용':UPDATED?when(UPDATED)+'에 올린 내용':'';
+  stampNow();
   $('list').replaceChildren(...TOPICS.map(t=>{const ts=tasksOf(t),left=ts.filter(x=>!isDone(x)),b=el('button',t.id!=='all'&&!left.length?'fin':'');b.setAttribute('aria-current',t.id===tp.id);b.append(el('span','',t.name));
     if(t.id!=='all'){if(t.people&&left.length)b.append(el('small','',ppl().filter(p=>p.on).length+'명'));else if(!left.length)b.append(el('small','','끝'));else if(left.some(x=>x.when==='now'))b.append(el('i'));else b.append(el('small','',left.length))}
     b.onclick=()=>go(t.id);return b}));
@@ -747,9 +747,52 @@ async function seal(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))));return{v:1,iter:ITER,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
 async function unseal(box,pw){const k=await keyOf(pw,unb64(box.salt),box.iter||ITER);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct))))}
 
+/* 함께 쓰기: 담당·체크·금액 같은 상태만 비밀번호로 잠가 구글 시트 한 곳에 저장. 모든 기기가 같은 내용을 보고 고칠 수 있음
+   구조(BASE, TOPICS)는 그대로 data.enc.json 에서 옴. SYNC 가 비어 있으면 예전처럼 동작 */
+const SYNC='';
+const LIVE='https://jay4642.github.io/eighty/prep/data.enc.json';
+let PW=null,SV=-1,SYNCED=null,pushT=null,busy=false,lastOk=null,syncErr='',later=false,pushing=false;
+const syncOn=()=>!!(SYNC&&PW);
+const clone=o=>JSON.parse(JSON.stringify(o??{}));
+function flat(o,p,out){out=out||{};for(const k in o||{}){if(!p&&k==='cur')continue;const v=o[k],q=p?p+'\u0001'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))flat(v,q,out);else if(v!==undefined)out[q]=JSON.stringify(v)}return out}
+function diff(a,b){const A=flat(a),B=flat(b),d=[];for(const k in B)if(A[k]!==B[k])d.push([k,B[k]]);for(const k in A)if(!(k in B))d.push([k,null]);return d}
+function patch(o,d){o=clone(o);for(const [k,v] of d){const ks=k.split('\u0001'),last=ks.pop();let t=o;for(const x of ks){if(!t[x]||typeof t[x]!=='object'||Array.isArray(t[x]))t[x]={};t=t[x]}if(v===null)delete t[last];else t[last]=JSON.parse(v)}return o}
+const same=(a,b)=>JSON.stringify(flat(a))===JSON.stringify(flat(b));
+const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+document.addEventListener('focusout',()=>{if(later){later=false;setTimeout(()=>{if(!typing())render();else later=true},0)}});
+/* 내 기기에서 바뀐 것만 골라 최신 내용 위에 얹기: 두 사람이 동시에 고쳐도 서로 다른 칸이면 둘 다 남음 */
+function adopt(B,ver){const mine=diff(SYNCED||{},ST),M=patch(B,mine),was=clone(ST);SYNCED=clone(B);SV=ver;
+  ST=Object.assign({s:{},who:{},extra:[],notes:{}},M,{cur:was.cur});
+  try{LS.setItem('p80-synced',JSON.stringify({ver,st:SYNCED}));LS.setItem('p80-prep',JSON.stringify(ST))}catch(e){}
+  if(!same(was,ST)){if(typing())later=true;else render()}
+  return diff(SYNCED,ST).length}
+const wkey=async()=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('p80w|'+PW)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function remote(){const r=await fetch(SYNC+(SYNC.includes('?')?'&':'?')+'t='+Date.now());if(!r.ok)throw new Error('연결 안 됨');return r.json()}
+async function put(ver,box){const r=await fetch(SYNC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ver,box,key:await wkey()})});if(!r.ok)throw new Error('연결 안 됨');return r.json()}
+function queue(ms){clearTimeout(pushT);pushT=setTimeout(push,ms??900);stampNow()}
+async function take(){const j=await remote();if(j.ver!==SV)adopt(j.box?await unseal(j.box,PW):{},j.ver)}
+async function pull(){if(!syncOn()||busy||pushT)return;busy=true;try{await take();if(diff(SYNCED,ST).length)queue(0);lastOk=new Date();syncErr=''}catch(e){syncErr=e&&e.message||'연결 안 됨'}busy=false;stampNow()}
+async function push(){pushT=null;if(!syncOn())return;if(busy){queue(400);return}busy=pushing=true;stampNow();
+  try{for(let n=0;n<5;n++){await take();const mine=diff(SYNCED,ST);if(!mine.length)break;
+      const M=patch(SYNCED,mine),{cur:_c,...m}=M,res=await put(SV,await seal(m,PW));
+      if(res.ok){if(!adopt(M,res.ver))break}else if(res.why==='key')throw new Error('비밀번호가 처음 연결할 때와 다릅니다');else if(res.why==='big')throw new Error('사진이 너무 많습니다')}
+    lastOk=new Date();syncErr=''}catch(e){syncErr=e&&e.message||'연결 안 됨';queue(15000)}busy=pushing=false;stampNow()}
+function stampNow(){const s=$('stamp');if(!s)return;
+  if(syncOn())s.textContent=syncErr?'저장 못 함: '+syncErr+'. 잠시 뒤 다시 해 봅니다':pushT||pushing?'저장하는 중':lastOk?'가족 모두에게 저장됨 '+lastOk.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'불러오는 중';
+  else s.textContent=EDIT?'편집 중, 이 컴퓨터 전용':UPDATED?when(UPDATED)+'에 올린 내용':''}
+function startSync(pw,keep){PW=pw;EDIT=true;document.body.classList.add('edit','sync');$('hint').textContent='여기 적은 내용은 가족 모두에게 바로 보입니다';
+  const c=JSON.parse(LS.getItem('p80-synced')||'null');if(c){SYNCED=c.st;SV=c.ver}else if(!keep)SYNCED=clone(ST); /* 새 기기는 가진 게 없으니 저장소 내용을 그대로 받음 */
+  pull();setInterval(()=>{if(!document.hidden)pull()},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+
 /* 편집 (이 컴퓨터) */
 function startEdit(){EDIT=true;document.body.classList.add('edit');BASE=window.SEED.BASE;TOPICS=window.SEED.TOPICS;
-  ST=Object.assign({s:{},who:{},extra:[],notes:{}},JSON.parse(LS.getItem('p80-prep')||'{}'));cur=ST.cur&&TOPICS.some(t=>t.id===ST.cur)?ST.cur:'all';$('gate').hidden=true;render()}
+  ST=Object.assign({s:{},who:{},extra:[],notes:{}},JSON.parse(LS.getItem('p80-prep')||'{}'));cur=ST.cur&&TOPICS.some(t=>t.id===ST.cur)?ST.cur:'all';$('gate').hidden=true;render();
+  if(SYNC){const pw=LS.getItem('p80-pw');if(pw)startSync(pw,true);else{const g=$('gate');g.querySelector('h2').textContent='가족과 함께 쓰기';g.querySelector('p').textContent='가족에게 알려 준 비밀번호를 한 번 넣으면, 이 컴퓨터의 내용이 가족 화면과 이어집니다.';g.hidden=false;$('gpw').focus()}}}
+async function connect(pw){let box=null;for(const u of['data.enc.json',LIVE]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){box=await r.json();break}}catch(e){}}
+  if(!box){$('gmsg').textContent='인터넷 연결을 확인해 주세요.';return false}
+  try{await unseal(box,pw)}catch(e){$('gmsg').textContent='비밀번호가 맞지 않습니다.';return false}
+  $('gate').hidden=true;startSync(pw,true);return true}
 const ta=$('t'),send=$('send');
 ta.oninput=()=>{send.disabled=!ta.value.trim();ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
 ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
@@ -775,9 +818,9 @@ let BOX=null;
 async function startView(){const g=$('gate');g.hidden=false;
   try{const r=await fetch('data.enc.json',{cache:'no-store'});if(!r.ok)throw 0;BOX=await r.json()}catch(e){$('gmsg').textContent='아직 올린 준비 내용이 없습니다.';$('gf').hidden=true;return}
   const saved=LS.getItem('p80-pw');if(saved&&await unlock(saved,true))return;$('gpw').focus()}
-async function unlock(pw,quiet){try{const d=await unseal(BOX,pw);BASE=d.BASE;TOPICS=d.TOPICS;ST=Object.assign({s:{},who:{},extra:[],notes:{}},d.ST);UPDATED=d.updated;$('gate').hidden=true;render();return true}
+async function unlock(pw,quiet){try{const d=await unseal(BOX,pw);BASE=d.BASE;TOPICS=d.TOPICS;ST=Object.assign({s:{},who:{},extra:[],notes:{}},SYNC?JSON.parse(LS.getItem('p80-prep')||'{}'):d.ST);UPDATED=d.updated;$('gate').hidden=true;render();if(SYNC)startSync(pw);return true}
   catch(e){if(!quiet)$('gmsg').textContent='비밀번호가 맞지 않습니다.';else LS.removeItem('p80-pw');return false}}
-$('gf').onsubmit=async e=>{e.preventDefault();const pw=$('gpw').value;$('gmsg').textContent='여는 중입니다.';if(await unlock(pw)){if($('keep').checked)LS.setItem('p80-pw',pw);$('gpw').value=''}};
+$('gf').onsubmit=async e=>{e.preventDefault();const pw=$('gpw').value;$('gmsg').textContent='여는 중입니다.';if(await(EDIT?connect(pw):unlock(pw))){if($('keep').checked)LS.setItem('p80-pw',pw);$('gpw').value=''}};
 
 $('menu').onclick=()=>document.body.classList.add('open');$('close').onclick=()=>document.body.classList.remove('open');
 document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('aside')&&!e.target.closest('#menu'))document.body.classList.remove('open');const m=document.querySelector('details.more');if(m.open&&!e.target.closest('details.more'))m.open=false});
