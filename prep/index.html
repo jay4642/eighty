@@ -402,9 +402,12 @@ const ring=(a,b)=>{const r=46,c=2*Math.PI*r;return `<div class="ring"><svg width
 const segs=ts=>'<span class="segs">'+ts.map(t=>`<i class="${isDone(t)?'d':t.when==='now'?'n':''}"></i>`).join('')+'</span>';
 const seats=(n,m)=>'<span class="seats">'+Array.from({length:Math.max(n,m)},(_,i)=>`<i class="${i<n?(i<m?'f':'o'):''}"></i>`).join('')+'</span>';
 const PT=()=>TOPICS.find(t=>t.people);
-const ppl=()=>{const p=PT();if(!p)return[];if(!ST.people)ST.people=[];if((ST.pv||0)<(p.people.v||1)){(p.people.names||[]).forEach(n=>{if(!ST.people.some(x=>x.n===n))ST.people.push({n,on:true})});ST.pv=p.people.v||1;save()}
+const ppl=()=>{const p=PT();if(!p)return[];if(!ST.people)ST.people=[];if(p.people.rename)ST.people.forEach(x=>{if(p.people.rename[x.n])x.n=p.people.rename[x.n]});
+  if((ST.pv||0)<(p.people.v||1)){(p.people.names||[]).forEach(n=>{if(!ST.people.some(x=>x.n===n))ST.people.push({n,on:true})});ST.pv=p.people.v||1;save()}
   const h=p.people.hero;if(h){const k=ST.people.findIndex(x=>x.n===h);if(k>0)ST.people.unshift(...ST.people.splice(k,1));const m=ST.people.find(x=>x.n===h);if(m)m.on=true}return ST.people};
-const grpOf=n=>{const P=PT()?PT().people:{};return (P.groups||[]).find(g=>g.names.includes(n))||P.other||{c:'#F2994A',t:'#FFF0E0'}};
+const grpOf=n=>{const P=PT()?PT().people:{},g=(P.groups||[]).find(g=>g.names.includes(n));if(g)return g;const o=P.other||{},pl=o.palette;
+  if(!pl)return{c:o.c||'#E0663A',t:o.t||'#FDEBE3'};const others=ppl().filter(x=>x.n!==P.hero&&!(P.groups||[]).some(g=>g.names.includes(x.n))),k=Math.max(0,others.findIndex(x=>x.n===n));return{c:pl[k%pl.length][0],t:pl[k%pl.length][1]}};
+const mono=n=>{const a=[...n];return a.length===3?a[1]:a[0]||''};
 
 function todoList(list){const ul=el('ul','todo');list.forEach(t=>{const li=el('li',isDone(t)?'off':''),c=el('input');c.type='checkbox';c.id='c-'+t.id;c.checked=isDone(t);c.disabled=!EDIT;c.onchange=()=>{ST.s[t.id]=c.checked?'done':'todo';save();render()};
     const l=el('label');l.htmlFor=c.id;l.append(el('b','',t.t));if(!isDone(t)&&WHEN[t.when]){l.append(el('em',t.when==='now'?'hot':'',WHEN[t.when]));if(t.call)l.append(el('em','','전화로'))}if(t.n)l.append(el('small','',t.n));
@@ -501,10 +504,11 @@ function peopleView(tp){const P=tp.people,list=ppl(),n=list.filter(p=>p.on).leng
   const msg=n===M?`예약한 ${M}명과 딱 맞습니다`:n<M?`예약한 ${M}명보다 ${M-n}명 적습니다`:`예약한 ${M}명보다 ${n-M}명 많습니다`;
   w.append(H(`<div class="bento"><section class="tile dark c5"><span class="lbl">참석</span><div class="num">${n}<small>명</small></div><span>${msg}</span></section>
     <section class="tile c7"><span class="lbl">자리 ${M}개 중 ${Math.min(n,M)}개 참</span>${seats(n,M)}<div class="chips">${P.min?`<span class="tag ${n<P.min?'hot':''}">최소 ${P.min}명${n<P.min?', '+(P.min-n)+'명 더 필요':' 채움'}</span>`:''}${(P.tiers||[]).map(([a,b,l])=>`<span class="tag ${n>=a&&n<=b?'on':''}">${a===b?a+'명':a+'명 이상'} ${esc(l)}</span>`).join('')}</div></section></div>`));
-  const box=el('div','bals');list.forEach((p,i)=>{const hero=P.hero===p.n,g=grpOf(p.n),b=el('button','bal'+(p.on?' on':''));b.type='button';b.style.setProperty('--c',g.c);b.style.setProperty('--t',g.t);b.setAttribute('aria-pressed',!!p.on);b.disabled=!EDIT||hero;b.append(el('i','',[...p.n][0]||''),el('span','',p.n),el('small','',hero?'오늘의 주인공':p.on?'참석':'미정'));b.onclick=()=>{p.on=!p.on;save();render()};
-    const wr=el('div','balw'+(hero?' star':''));wr.append(b);if(EDIT&&!hero){const x=el('button','balx','×');x.type='button';x.setAttribute('aria-label',p.n+' 빼기');x.onclick=()=>{list.splice(i,1);save();render()};wr.append(x)}box.append(wr)});
+  const rank=n=>n===P.hero?-1:(()=>{const k=(P.groups||[]).findIndex(g=>g.names.includes(n));return k<0?99:k})(),ord=list.map((p,i)=>[p,i]).sort((a,b)=>rank(a[0].n)-rank(b[0].n)||a[1]-b[1]).map(x=>x[0]);
+  const box=el('div','bals');ord.forEach(p=>{const hero=P.hero===p.n,g=grpOf(p.n),b=el('button','bal'+(p.on?' on':''));b.type='button';b.style.setProperty('--c',g.c);b.style.setProperty('--t',g.t);b.setAttribute('aria-pressed',!!p.on);b.disabled=!EDIT||hero;b.append(el('i','',mono(p.n)),el('span','',p.n),el('small','',hero?'오늘의 주인공':p.on?'참석':'미정'));b.onclick=()=>{p.on=!p.on;save();render()};
+    const wr=el('div','balw'+(hero?' star':''));wr.append(b);if(EDIT&&!hero){const x=el('button','balx','×');x.type='button';x.setAttribute('aria-label',p.n+' 빼기');x.onclick=()=>{list.splice(list.indexOf(p),1);save();render()};wr.append(x)}box.append(wr)});
   w.append(el('p','lbl',EDIT?'이름 카드를 누르면 참석과 미정이 바뀝니다':'색이 찬 카드가 참석, 점선 카드가 미정입니다'),box);
-  if((P.groups||[]).length)w.append(H(`<div class="legend">${P.groups.concat(P.other?[Object.assign({names:[]},P.other,{label:P.other.label||'그 밖의 가족'})]:[]).map(g=>`<span style="--c:${g.c}"><i></i>${esc(g.label||g.names.join(', '))}</span>`).join('')}</div>`));
+  if((P.groups||[]).length)w.append(H(`<div class="legend">${P.groups.concat(P.other?[{names:[],c:P.other.palette?P.other.palette[0][0]:P.other.c,label:P.other.label||'그 밖의 가족'}]:[]).map(g=>`<span style="--c:${g.c}"><i></i>${esc(g.label||g.names.join(', '))}</span>`).join('')}</div>`));
   if(EDIT){const f=H('<form class="addp"><input class="field" maxlength="8" placeholder="이름" aria-label="이름"><button class="go">카드 추가</button></form>');f.onsubmit=e=>{e.preventDefault();const v=f.firstElementChild.value.trim();if(!v)return;list.push({n:v,on:true});save();render();document.querySelector('.addp input').focus()};w.append(f)}
   return w}
 
