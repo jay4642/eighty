@@ -174,7 +174,7 @@ dialog .two button{flex:1}
 
 <dialog id="dlg"><form id="pf">
   <h2>준비 상황 올리기</h2>
-  <p>지금 내용을 비밀번호로 잠가 파일 하나로 저장합니다. 8자 이상, 가족만 아는 긴 문장을 권합니다. 비밀번호를 바꾸면 보는 사람 모두에게 새로 알려야 합니다.</p>
+  <p>지금 내용을 비밀번호로 잠가 파일 하나로 저장합니다. 보는 사람에게 알려 준 비밀번호를 그대로 넣으세요. 길수록 안전합니다. 비밀번호를 바꾸면 보는 사람 모두에게 새로 알려야 합니다.</p>
   <input class="field" id="pw1" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="new-password" required>
   <input class="field" id="pw2" type="password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" autocomplete="new-password" required>
   <div class="two"><button type="button" class="ghost" id="pcancel">닫기</button><button class="go">잠가서 저장</button></div>
@@ -251,7 +251,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(!v||!EDIT)retu
 $('pub').onclick=()=>{$('pmsg').textContent='';$('pw1').value=$('pw2').value='';$('dlg').showModal()};
 $('pcancel').onclick=()=>$('dlg').close();
 $('pf').onsubmit=async e=>{e.preventDefault();const a=$('pw1').value,b=$('pw2').value,msg=$('pmsg');
-  if(a.length<8){msg.textContent='비밀번호는 8자 이상으로 정해 주세요.';return}
+  if(a.length<4){msg.textContent='비밀번호는 4자 이상으로 정해 주세요.';return}
   if(a!==b){msg.textContent='두 칸의 비밀번호가 다릅니다.';return}
   if(!crypto.subtle){msg.textContent='이 브라우저에서는 암호화를 쓸 수 없습니다. 크롬으로 열어 주세요.';return}
   msg.textContent='암호화하는 중입니다.';
