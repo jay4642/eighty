@@ -202,6 +202,8 @@ dialog h2{font-size:20px;font-weight:700;margin-bottom:6px}
 dialog p{font-size:14.5px;color:var(--mute);margin-bottom:14px}
 dialog .two{display:flex;gap:8px}
 dialog .two button{flex:1}
+.linkb{border:0;background:none;padding:0 0 14px;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14.5px}
+#pnew .keep{display:flex;gap:8px;align-items:center;font-size:14.5px;margin:0 0 14px}
 .ghost{padding:12px;border-radius:12px;border:1px solid var(--rule);background:none;cursor:pointer}
 @media(max-width:820px){
   body{grid-template-columns:1fr}
@@ -455,9 +457,12 @@ dialog .two button{flex:1}
 
 <dialog id="dlg"><form id="pf">
   <h2>준비 상황 올리기</h2>
-  <p>지금 내용을 비밀번호로 잠가 파일 하나로 저장합니다. 보는 사람에게 알려 준 비밀번호를 그대로 넣으세요. 길수록 안전합니다. 비밀번호를 바꾸면 보는 사람 모두에게 새로 알려야 합니다.</p>
-  <input class="field" id="pw1" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="new-password" required>
-  <input class="field" id="pw2" type="password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" autocomplete="new-password" required>
+  <div id="pnew"><p>지금 내용을 비밀번호로 잠가 파일 하나로 저장합니다. 가족에게 알려 준 비밀번호를 그대로 넣으세요. 비밀번호를 바꾸면 가족 모두에게 새로 알려야 합니다.</p>
+  <input class="field" id="pw1" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="new-password">
+  <input class="field" id="pw2" type="password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" autocomplete="new-password">
+  <label class="keep"><input type="checkbox" id="pkeep" checked>이 컴퓨터에 기억해서 다음부터 바로 저장</label></div>
+  <div id="pknown" hidden><p>이 컴퓨터에 기억해 둔 비밀번호로 잠가 저장합니다. 비밀번호 글자는 저장하지 않고, 잠그는 열쇠만 이 브라우저에 보관합니다.</p>
+  <button type="button" class="linkb" id="pforget">다른 비밀번호로 잠그기</button></div>
   <div class="two"><button type="button" class="ghost" id="pcancel">닫기</button><button class="go">잠가서 저장</button></div>
   <p class="msg" id="pmsg" role="status"></p>
 </form></dialog>
@@ -767,18 +772,35 @@ ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefau
 $('f').onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(!v||!EDIT)return;const kind=document.querySelector('[name=k]:checked').value;
   if(kind==='task')ST.extra.push({id:'x'+Date.now(),topic:cur==='all'?'gift':cur,when:'m1',t:v.slice(0,40),n:''});else(ST.notes[cur]=ST.notes[cur]||[]).push({t:v,at:new Date().toISOString()});
   save();ta.value='';ta.oninput();render();if(kind==='note')$('scroll').scrollTop=1e6};
-$('pub').onclick=()=>{$('pmsg').textContent='';$('pw1').value=$('pw2').value='';$('dlg').showModal()};
+/* 올리기: 처음 한 번 비밀번호를 넣으면 꺼낼 수 없는 열쇠(CryptoKey)와 저장할 파일 위치만 IndexedDB 에 기억. 다음부터는 버튼 한 번 */
+function idb(op,k,v){return new Promise((res,rej)=>{const r=indexedDB.open('p80',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
+  r.onsuccess=()=>{try{const t=r.result.transaction('kv',op==='get'?'readonly':'readwrite').objectStore('kv'),q=op==='get'?t.get(k):op==='del'?t.delete(k):t.put(v,k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}})}
+const kv={get:k=>idb('get',k).catch(()=>null),set:(k,v)=>idb('put',k,v).catch(()=>null),del:k=>idb('del',k).catch(()=>null)};
+async function sealK(obj,K){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},K.k,enc.encode(JSON.stringify(obj))));return{v:1,iter:K.iter,salt:b64(K.salt),iv:b64(iv),ct:b64(ct)}}
+let KEY=null,force=false;
+function pmode(){$('pknown').hidden=!KEY;$('pnew').hidden=!!KEY;$('pw1').value=$('pw2').value=''}
+$('pub').onclick=async()=>{$('pmsg').textContent='';force=false;KEY=await kv.get('key');pmode();$('dlg').showModal();if(!KEY)$('pw1').focus()};
+$('pforget').onclick=()=>{KEY=null;kv.del('key');pmode();$('pw1').focus()};
 $('pcancel').onclick=()=>$('dlg').close();
-$('pf').onsubmit=async e=>{e.preventDefault();const a=$('pw1').value,b=$('pw2').value,msg=$('pmsg');
-  if(a.length<4){msg.textContent='비밀번호는 4자 이상으로 정해 주세요.';return}
-  if(a!==b){msg.textContent='두 칸의 비밀번호가 다릅니다.';return}
+async function writeOut(text){let h=await kv.get('file');
+  if(h&&h.requestPermission){try{if(await h.requestPermission({mode:'readwrite'})!=='granted')h=null}catch(e){h=null}}else h=null;
+  if(!h&&window.showSaveFilePicker){h=await showSaveFilePicker({suggestedName:'data.enc.json',id:'p80prep',types:[{description:'암호화된 준비 내용',accept:{'application/json':['.json']}}]});kv.set('file',h)}
+  if(h){const w=await h.createWritable();await w.write(text);await w.close();return '저장했습니다. Claude에게 "올려줘"라고 하세요.'}
+  const l=el('a');l.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));l.download='data.enc.json';l.click();return '내려받은 data.enc.json 을 party/prep 폴더로 옮긴 뒤, Claude에게 "올려줘"라고 하세요.'}
+$('pf').onsubmit=async e=>{e.preventDefault();const msg=$('pmsg');
   if(!crypto.subtle){msg.textContent='이 브라우저에서는 암호화를 쓸 수 없습니다. 크롬으로 열어 주세요.';return}
-  msg.textContent='암호화하는 중입니다.';
-  const {cur:_c,...st}=ST,text=JSON.stringify(await seal({updated:new Date().toISOString(),BASE,TOPICS,ST:st},a));
-  try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:'data.enc.json',id:'p80prep',types:[{description:'암호화된 준비 내용',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(text);await w.close();
-      msg.textContent='저장했습니다. party/prep 폴더의 data.enc.json 이 맞는지 확인하고, Claude에게 "준비 상황 올려줘"라고 하세요.'}
-    else{const l=el('a');l.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));l.download='data.enc.json';l.click();msg.textContent='내려받은 data.enc.json 을 party/prep 폴더로 옮긴 뒤, Claude에게 "준비 상황 올려줘"라고 하세요.'}
-  }catch(err){msg.textContent=err.name==='AbortError'?'저장을 취소했습니다.':'저장하지 못했습니다: '+err.message}
+  let K=KEY;
+  if(!K){const a=$('pw1').value,b=$('pw2').value;
+    if(a.length<4){msg.textContent='비밀번호는 4자 이상으로 넣어 주세요.';return}
+    if(a!==b){msg.textContent='두 칸의 비밀번호가 다릅니다.';return}
+    msg.textContent='비밀번호를 확인하는 중입니다.';
+    if(!force){let box=null;try{const r=await fetch('data.enc.json',{cache:'no-store'});if(r.ok)box=await r.json()}catch(_){}
+      if(box){try{await unseal(box,a)}catch(_){force=true;msg.textContent='지금 가족이 쓰는 비밀번호와 다릅니다. 비밀번호를 바꾸려는 거라면 한 번 더 누르세요.';return}}}
+    const salt=crypto.getRandomValues(new Uint8Array(16));K={k:await keyOf(a,salt,ITER),salt,iter:ITER};
+    if($('pkeep').checked)await kv.set('key',K)}
+  msg.textContent='잠그는 중입니다.';
+  try{const {cur:_c,...st}=ST;msg.textContent=await writeOut(JSON.stringify(await sealK({updated:new Date().toISOString(),BASE,TOPICS,ST:st},K)));KEY=await kv.get('key');if(KEY)pmode()}
+  catch(err){msg.textContent=err.name==='AbortError'?'저장을 취소했습니다.':'저장하지 못했습니다: '+err.message}
   $('pw1').value=$('pw2').value=''};
 
 /* 보기 (비밀번호) */
