@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="팔순 준비">
+<meta name="theme-color" content="#1F1F1D">
+<script>try{if(localStorage.getItem("p80-big")==="1")document.documentElement.classList.add("big")}catch(e){}</script>
 <title>준비 | 엄마의 여든</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -40,6 +46,9 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .head{display:flex;align-items:center;gap:6px;padding:9px 16px;font-size:15.5px;font-weight:500;min-height:54px}
 .head h1{font-size:inherit;font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .head .sp{flex:1}
+.bigt{flex:none;border:1px solid var(--rule);background:#fff;border-radius:99px;padding:4px 12px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.bigt[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+html.big .doc,html.big .list,html.big .gate>div,html.big .comp{zoom:1.22}
 .head .dd{font-size:13px;font-weight:700;color:var(--mute);border:1px solid var(--rule);padding:2px 10px;border-radius:99px}
 #menu{display:none}
 details.more{position:relative}
@@ -98,7 +107,7 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:t
 .top .when{display:block;margin-top:8px;font-size:14px;color:#D8D6CE}
 .top .pr{display:grid;gap:4px;align-content:end}
 .top .pr b{font-size:26px;font-weight:800;letter-spacing:-.03em}
-.top .pr b small{font-size:.55em;color:#B9B7AE;font-weight:600}
+.top .pr b small{white-space:nowrap;font-size:.55em;color:#B9B7AE;font-weight:600}
 .top .meter{display:block;height:6px;border-radius:3px;background:#3A3936;margin:2px 0 12px;overflow:hidden}
 .top .meter i{display:block;height:100%;background:#7CF5D2;border-radius:3px}
 .top .pr p{font-size:13px;color:#B9B7AE;margin-top:2px}
@@ -419,7 +428,7 @@ dialog .two button{flex:1}
     <h1 id="title"></h1>
     <details class="more"><summary class="ic" aria-label="더 보기"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="10" r=".8"/><circle cx="10" cy="10" r=".8"/><circle cx="15.5" cy="10" r=".8"/></svg></summary>
       <div class="pop"><a href="../index.html">잔치 사이트 열기</a><a href="tel:051-749-7437">식당에 전화하기</a><a href="http://place.map.kakao.com/21335696" target="_blank" rel="noopener">지도 열기</a></div></details>
-    <span class="sp"></span><span class="dd" id="dd"></span>
+    <span class="sp"></span><span class="dd" id="dd"></span><button class="bigt" id="big" type="button" aria-pressed="false">큰 글씨</button>
   </header>
   <div class="gate" id="gate" hidden><div>
     <h2>준비 상황</h2>
@@ -457,7 +466,7 @@ dialog .two button{flex:1}
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-const WHEN={done:'',now:'지금 바로',m1:'1월 중',w1:'1월 29일까지',d1:'2월 4일',day:'2월 5일'},ORDER=Object.keys(WHEN);
+const WHEN={done:'',now:'지금 바로',m1:'1월 중',w1:'1월 29일까지',d1:'2월 4일',day:'2월 5일',after:'잔치 뒤'},ORDER=Object.keys(WHEN);
 let BASE=[],TOPICS=[],ST={s:{},who:{},extra:[],notes:{}},EDIT=false,UPDATED=null,cur='all';
 const save=()=>{if(!EDIT)return;if(syncOn()&&diff(SYNCED||{},ST).length)queue();try{LS.setItem('p80-prep',JSON.stringify(ST))}catch(e){if(syncOn())return true;alert('이 컴퓨터의 저장 공간이 찼습니다. 사진을 몇 장 빼 주세요.');return false}return true};
 const topicOfExtra=t=>t.topic||(t.cat==='식당'?'resv':t.cat==='당일'?'day':'gift');
@@ -822,6 +831,7 @@ async function unlock(pw,quiet){try{const d=await unseal(BOX,pw);BASE=d.BASE;TOP
   catch(e){if(!quiet)$('gmsg').textContent='비밀번호가 맞지 않습니다.';else LS.removeItem('p80-pw');return false}}
 $('gf').onsubmit=async e=>{e.preventDefault();const pw=$('gpw').value;$('gmsg').textContent='여는 중입니다.';if(await(EDIT?connect(pw):unlock(pw))){if($('keep').checked)LS.setItem('p80-pw',pw);$('gpw').value=''}};
 
+{const b=$('big'),on=()=>document.documentElement.classList.contains('big');b.setAttribute('aria-pressed',on());b.onclick=()=>{const v=!on();document.documentElement.classList.toggle('big',v);b.setAttribute('aria-pressed',v);try{LS.setItem('p80-big',v?'1':'')}catch(e){}}}
 $('menu').onclick=()=>document.body.classList.add('open');$('close').onclick=()=>document.body.classList.remove('open');
 document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('aside')&&!e.target.closest('#menu'))document.body.classList.remove('open');const m=document.querySelector('details.more');if(m.open&&!e.target.closest('details.more'))m.open=false});
 /* 이 컴퓨터에서 열면 편집, 인터넷에서 열면 보기 */
