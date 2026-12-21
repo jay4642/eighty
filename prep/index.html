@@ -695,7 +695,7 @@ function storesView(S){const w=el('div');if(S.cap)w.append(el('p','cap',S.cap));
     if(r.tag)ph.append(el('mark','',r.tag));
     const bd=el('div','bd');bd.append(el('b','',r.n),el('span','k',r.kind));const pr=el('div','pr',r.price);if(r.priceN)pr.append(el('small','',r.priceN));bd.append(pr);
     if(r.more)bd.append(el('span','k',r.more));bd.append(el('span','ad',r.addr));
-    const ln=el('div','ln');if(r.tel){const a=el('a','','전화');a.href='tel:'+r.tel.replace(/[^0-9]/g,'');ln.append(a)}if(r.map){const a=el('a','','지도');a.href=r.map;a.target='_blank';a.rel='noopener';ln.append(a)}bd.append(ln);
+    const ln=el('div','ln');if(r.tel){const a=el('a','','전화');a.href='tel:'+r.tel.replace(/[^0-9]/g,'');ln.append(a)}if(r.kakao){const a=el('a','','카톡 주문');a.href=r.kakao;a.target='_blank';a.rel='noopener';ln.append(a)}if(r.map){const a=el('a','','지도');a.href=r.map;a.target='_blank';a.rel='noopener';ln.append(a)}bd.append(ln);
     c.append(ph,bd);g.append(c)});w.append(g);return w}
 function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club),sh=TOPICS.find(t=>t.shop),rows=[];ST.cost=ST.cost||{};
   if(ct){const c=ct.courses,i=ST.course??(c.opts.length-1),n=headN()[0],k=costOf(c,i,n);rows.push({n:'식사비',v:k.off*1e4,sub:`${n}명, ${c.opts[i][0]}${ST.course==null?' 기준, 코스는 아직 안 고름':''}${k.pct?', '+k.pct+'% 할인 뒤':''}`,go:ct.id})}
