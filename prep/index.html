@@ -415,7 +415,19 @@ dialog .two button{flex:1}
 .store .mn b{font-weight:700;font-size:14px}.store .mn b i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;margin-left:6px}
 .store .mn em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .store .mn span{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
-.store .th{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.store.on{border:2px solid var(--ink)}
+.store .ph mark.pk{background:#1f7a4d}
+.store details.mn summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:14px;font-weight:700}
+.store details.mn summary::-webkit-details-marker{display:none}
+.store details.mn summary::after{content:'펼치기';font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
+.store details.mn[open] summary::after{content:'접기'}
+.store details.mn>div:last-child{border-bottom:0}
+.store .mo{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.store .mo li{display:grid;grid-template-columns:62px 1fr;gap:8px;font-size:13.5px;line-height:1.45}
+.store .mo li b{font-size:13px;font-weight:700;color:var(--mute)}
+.store .bd .go{margin-top:8px;padding:11px;border-radius:12px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.store .bd .go.on{background:var(--ink);color:#fff}
+.store .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .store .th button{all:unset;cursor:zoom-in;display:flex;flex-direction:column;gap:4px}
 .store .th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
 .store .th span{font-size:12.5px;color:var(--mute);line-height:1.4}
@@ -702,21 +714,22 @@ function mealView(){const ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club)
   if(c.min)s.append(el('p','cap',k.off>=c.min?`할인 뒤 ${m(k.off)}이라 최소 조건 ${m(c.min)}을 넘습니다.`:`할인 뒤 ${m(k.off)}이라 최소 조건 ${m(c.min)}보다 적습니다.`));
   return s}
 /* 가게 카드: 사진, 대표 가격, 위치, 전화와 지도 */
-function storesView(S){const w=el('div');if(S.cap)w.append(el('p','cap',S.cap));const g=el('div','stores');
-  S.rows.forEach(r=>{const c=el('article','store'),ph=el('div','ph');
+function storesView(S){const w=el('div');if(S.cap)w.append(el('p','cap',S.cap));const g=el('div','stores'),pk=S.pick?ST[S.pick]:null;
+  S.rows.forEach(r=>{const on=S.pick&&pk===r.n,c=el('article','store'+(on?' on':'')),ph=el('div','ph');
     const I=r.imgs||(r.img?[{src:r.img,cap:r.n}]:[]);if(I.length){const im=el('img');im.src=I[0].src;im.style.cursor='zoom-in';im.onclick=()=>showPic(I[0].src,r.n+', '+I[0].cap);im.alt=r.n+' 케이크';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove()};ph.append(im);if(r.by)ph.append(el('small','',r.by))}else ph.append(el('span','','사진은 지도에서 보기'));
-    if(r.tag)ph.append(el('mark','',r.tag));
+    if(on)ph.append(el('mark','pk','고른 곳'));else if(r.tag)ph.append(el('mark','',r.tag));
     const bd=el('div','bd');bd.append(el('b','',r.n),el('span','k',r.kind));const pr=el('div','pr',r.price);if(r.priceN)pr.append(el('small','',r.priceN));bd.append(pr);
     if(r.sizes){const t=el('div','sz');r.sizes.forEach(([a,b,c])=>{const x=el('div');x.append(el('b','',a),el('span','',b),el('em','',c));t.append(x)});bd.append(t)}
-    if(r.menu){const t=el('div','mn');if(r.menuCap)t.append(el('p','',r.menuCap));r.menu.forEach(([a,c,b,tag])=>{const x=el('div'),nm=el('b','',a);if(tag)nm.append(el('i','',tag));x.append(nm,el('em','',c));if(b)x.append(el('span','',b));t.append(x)});bd.append(t)}
+    if(r.menu){const t=el(S.fold?'details':'div','mn');if(S.fold)t.append(el('summary','',(r.menuLbl||'디자인과 옵션')+' '+r.menu.length+'가지'));if(r.menuCap)t.append(el('p','',r.menuCap));r.menu.forEach(([a,c,b,tag])=>{const x=el('div'),nm=el('b','',a);if(tag)nm.append(el('i','',tag));x.append(nm,el('em','',c));if(b)x.append(el('span','',b));t.append(x)});bd.append(t)}
     if(I.length>1){const th=el('div','th');I.forEach(p=>{const b=el('button');b.type='button';b.title=p.cap;const m=el('img');m.src=p.src;m.alt=p.cap;b.append(m,el('span','',p.cap));b.onclick=()=>showPic(p.src,r.n+', '+p.cap);th.append(b)});bd.append(th)}
-    if(r.more)bd.append(el('span','k',r.more));bd.append(el('span','ad',r.addr));
+    if(Array.isArray(r.more)){const u=el('ul','mo');r.more.forEach(([a,b])=>{const li=el('li');li.append(el('b','',a),el('span','',b));u.append(li)});bd.append(u)}else if(r.more)bd.append(el('span','k',r.more));if(r.addr)bd.append(el('span','ad',r.addr));
     const ln=el('div','ln');if(r.tel){const a=el('a','','전화');a.href='tel:'+r.tel.replace(/[^0-9]/g,'');ln.append(a)}if(r.kakao){const a=el('a','','카톡 주문');a.href=r.kakao;a.target='_blank';a.rel='noopener';ln.append(a)}if(r.map){const a=el('a','','지도');a.href=r.map;a.target='_blank';a.rel='noopener';ln.append(a)}bd.append(ln);
+    if(S.pick&&EDIT){const b=el('button','go'+(on?' on':''),on?'고른 곳 취소':'여기로 정하기');b.type='button';b.onclick=()=>{ST[S.pick]=on?undefined:r.n;save();render()};bd.append(b)}
     c.append(ph,bd);g.append(c)});w.append(g);return w}
-function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club),sh=TOPICS.find(t=>t.shop),rows=[];ST.cost=ST.cost||{};
+function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club),sh=TOPICS.find(t=>t.stores&&t.stores.pick),rows=[];ST.cost=ST.cost||{};
   if(ct){const c=ct.courses,i=ST.course??(c.opts.length-1),n=headN()[0],k=costOf(c,i,n);rows.push({n:'식사비',v:k.off*1e4,sub:`${n}명, ${c.opts[i][0]}${ST.course==null?' 기준, 코스는 아직 안 고름':''}${k.pct?', '+k.pct+'% 할인 뒤':''}`,go:ct.id})}
   if(cl){rows.push({n:'클럽 조선 연회비',v:cl.club.fee*1e4,sub:ST.clubWho?ST.clubWho+' 이름으로 가입':'가입할 사람은 아직 안 정함',go:cl.id});rows.push({n:'금액 할인권',v:-cl.club.coupon*1e4,sub:'식사비에 쓰면 빠지는 금액',go:cl.id})}
-  if(sh){const it=sh.shop.items.find(x=>x.id===ST.decoPick);rows.push({n:'방 꾸미기',v:it?it.price:0,sub:it?it.short:'아직 안 고름',go:sh.id,none:!it})}
+  if(sh){const it=sh.stores.rows.find(x=>x.n===ST[sh.stores.pick]);rows.push({n:sh.name,v:it?it.v||0:0,sub:it?it.n+(it.vN?', '+it.vN:''):'업체는 아직 안 고름',go:sh.id,none:!it})}
   M.items.forEach(([k,n])=>rows.push({k,n,v:+ST.cost[k]||0,none:!ST.cost[k]}));
   const total=Math.max(rows.reduce((a,r)=>a+r.v,0),0),pos=rows.filter(r=>r.v>0),posSum=pos.reduce((a,r)=>a+r.v,0)||1,P=PT();
   const fams=P?(P.people.groups||[]).map(g=>({id:g.names[0],n:g.names[0]+'네',m:g.names,c:g.c,t:g.t})):[];
@@ -763,7 +776,7 @@ function dressView(tp){const w=el('div','dress'),pick=ST.dressPick;
 
 function overview(doc,all,dn){const now=all.filter(t=>t.when==='now'&&!isDone(t)),remain=all.length-dn,calls=now.length&&now.every(t=>t.call),d=Math.max(days,0);
   if(!EDIT&&UPDATED)doc.append(el('p','upd',when(UPDATED)+'에 올린 내용입니다'));
-  doc.append(H(`<p class="say">${TODAY?'오늘이 잔치날입니다. 남은 일 <b>'+remain+'개</b>.':`잔치까지 <b>${d}일</b>, 할 일 <b>${remain}개</b>가 남았습니다.`}${now.length?` 그중 <mark>${now.length}개</mark>는 ${calls?'식당에 전화 한 통이면 끝납니다.':'지금 바로 할 수 있습니다.'}`:' 급한 일은 없습니다.'}</p>`));
+  doc.append(H(`<p class="say">${TODAY?'오늘이 잔치날입니다. 남은 일 <b>'+remain+'개</b>.':`잔치까지 <b>${d}일</b>, 할 일 <b>${remain}개</b>가 남았습니다.`}${now.length?` 그중 <mark>${now.length}개</mark>는 ${calls?'전화나 문자 한 통이면 끝납니다.':'지금 바로 할 수 있습니다.'}`:' 급한 일은 없습니다.'}</p>`));
   const g=el('div','bento'),why=TOPICS[0].why||{},nk=['w1','d1','day'].find(k=>all.some(t=>t.when===k&&!isDone(t)));
   if(TODAY){const dy=TOPICS.find(t=>t.timeline),s=el('section','tile today');s.append(el('span','lbl','오늘 시간표'));if(dy)s.append(timeline(dy.timeline));
     const dl=all.filter(t=>t.when==='day');if(dl.length){s.append(el('p','lbl','오늘 할 일'),todoList(dl.sort((a,b)=>isDone(a)-isDone(b))))}g.append(s)}
@@ -809,10 +822,11 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
   (tp.facts||[]).forEach(([k,v,big])=>f.append(H(`<section class="tile"><span class="lbl">${esc(k)}</span>${big?`<div class="num mid">${esc(big)}</div>`:''}<p>${/^0\d{1,2}-\d{3,4}-\d{4}$/.test(v)?`<a href="tel:${esc(v)}">${esc(v)}</a>`:k==='주소'?`<a href="https://map.kakao.com/link/search/${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</p></section>`)));
   if(f.children.length)doc.append(f);
   if(tp.compare)doc.append(compare(tp.compare));
+  if(tp.table&&tp.table.first){if(tp.table.cap)doc.append(el('p','cap',tp.table.cap));doc.append(tableOf(tp.table))}
   if(tp.stores)doc.append(storesView(tp.stores));
   if(tp.bars){if(tp.bars.cap)doc.append(el('p','cap',tp.bars.cap));doc.append(bars(tp.bars))}
   if(tp.timeline){const s=el('section','tile');s.append(el('span','lbl',tp.timeline.cap||'시간표'),timeline(tp.timeline));doc.append(s)}
-  if(tp.table){if(tp.table.cap)doc.append(el('p','cap',tp.table.cap));if(tp.table.kind==='flow'){const s=el('section','tile');s.append(el('span','lbl','순서'),flow(tp.table.rows));doc.append(s)}else doc.append(tableOf(tp.table))}
+  if(tp.table&&!tp.table.first){if(tp.table.cap)doc.append(el('p','cap',tp.table.cap));if(tp.table.kind==='flow'){const s=el('section','tile');s.append(el('span','lbl','순서'),flow(tp.table.rows));doc.append(s)}else doc.append(tableOf(tp.table))}
   if(ts.length&&!tp.gear)doc.append(el('p','lbl','할 일'),todoList(ts.sort((a,b)=>isDone(a)-isDone(b))))}
 
 function render(){{const c=TOPICS.find(t=>t.courses);if(c&&ST.course==null&&c.courses.pick!=null)ST.course=c.courses.pick}const all=BASE.concat(ST.extra),dn=all.filter(isDone).length,tp=TOPICS.find(t=>t.id===cur)||TOPICS[0],doc=$('doc');if(!tp)return;
