@@ -76,6 +76,8 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:t
 .todo li.off label b{font-weight:400;text-decoration:line-through;color:var(--mute)}
 .todo li.off small{display:none}
 .todo b{font-weight:600}
+.todo .xt{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.todo .xt select,.todo .xt button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 .todo em{font-style:normal;font-size:13px;color:var(--mute);margin-left:6px}
 .who{width:5em;padding:3px 8px;border:1px solid var(--rule);border-radius:8px;font-size:14px;text-align:center;background:#fff;margin-top:2px}
 .who::placeholder{color:#B5B3AB}
@@ -522,6 +524,9 @@ function todoList(list){const ul=el('ul','todo');list.forEach(t=>{const li=el('l
     if(EDIT&&!t.ro){const w=el('select','who'+(wv?' set':''));w.append(new Option('담당',''));const ns=workers();if(wv&&!ns.includes(wv))ns.push(wv);ns.forEach(n=>w.append(new Option(n,n)));w.value=wv||'';if(wv)tint(w,wv);
       w.setAttribute('aria-label',t.t+' 담당');w.onchange=()=>{ST.who[t.id]=w.value;save();render()};li.append(w)}
     else if(wv)li.append(tint(el('span','who ro set',wv),wv));
+    const xi=EDIT?ST.extra.indexOf(t):-1;
+    if(xi>=0){const r=el('div','xt'),sel=el('select');ORDER.filter(k=>k!=='done').forEach(k=>sel.append(new Option(WHEN[k],k)));sel.value=t.when;sel.setAttribute('aria-label',t.t+' 언제');sel.onchange=()=>{t.when=sel.value;save();render()};
+      const x=el('button','','지우기');x.type='button';x.onclick=()=>{if(!confirm('"'+t.t+'" 할 일을 지울까요?'))return;ST.extra.splice(ST.extra.indexOf(t),1);delete ST.s[t.id];delete ST.who[t.id];save();render()};r.append(el('span','','내가 넣은 할 일'),sel,x);li.append(r)}
     ul.append(li)});return ul}
 function tableOf(tb){const t=el('table'),tr=el('tr');tb.head.forEach(h=>tr.append(el('th','',h)));t.append(tr);tb.rows.forEach(r=>{const x=el('tr');r.forEach(v=>x.append(el('td','',v)));t.append(x)});return t}
 function flow(rows){const m=s=>{const[a,b]=String(s).split(':');return a*60+(+b||0)},ts=rows.map(r=>m(r[0]));
@@ -803,7 +808,7 @@ const ta=$('t'),send=$('send');
 ta.oninput=()=>{send.disabled=!ta.value.trim();ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
 ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
 $('f').onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(!v||!EDIT)return;const kind=document.querySelector('[name=k]:checked').value;
-  if(kind==='task')ST.extra.push({id:'x'+Date.now(),topic:cur==='all'?'gift':cur,when:'m1',t:v.slice(0,40),n:''});else(ST.notes[cur]=ST.notes[cur]||[]).push({t:v,at:new Date().toISOString()});
+  if(kind==='task')ST.extra.push({id:'x'+Date.now(),topic:cur,when:'m1',t:v.slice(0,40),n:''});else(ST.notes[cur]=ST.notes[cur]||[]).push({t:v,at:new Date().toISOString()});
   save();ta.value='';ta.oninput();render();if(kind==='note')$('scroll').scrollTop=1e6};
 /* 올리기: 처음 한 번 비밀번호를 넣으면 꺼낼 수 없는 열쇠(CryptoKey)와 저장할 파일 위치만 IndexedDB 에 기억. 다음부터는 버튼 한 번 */
 function idb(op,k,v){return new Promise((res,rej)=>{const r=indexedDB.open('p80',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
