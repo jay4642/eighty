@@ -217,7 +217,11 @@ button.chip[aria-pressed=true]{background:var(--c);color:#fff}
 .car{border:1px solid var(--rule);border-radius:22px;padding:18px;background:#fff;min-width:0}
 .car h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:18px}
 .car h3 small{font-size:14px;font-weight:600;color:var(--mute)}
-.car svg{display:block;width:100%;max-width:340px;margin:6px auto 10px}
+.car>img{display:block;width:100%;max-width:380px;aspect-ratio:2.18;object-fit:contain;margin:6px auto 12px;user-select:none}
+.trips{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:14px;background:var(--bubble)}
+.trips button{border:0;background:none;border-radius:11px;padding:11px 8px;font:inherit;font-size:16px;font-weight:700;color:var(--mute);cursor:pointer}
+.trips button small{font-size:13px;font-weight:500;margin-left:6px}
+.trips button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .cabin{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .seat{grid-column:span 2;min-height:66px;border-radius:14px;border:1.5px dashed #CFCDC5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;min-width:0}
 .seat.f{grid-column:span 3}
@@ -819,23 +823,20 @@ function progView(tp){const s=el('section','tile'),box=el('div','prog');ST.prog=
     else r.append(wv?tint(el('span','who ro set',wv),wv):el('span','who ro','미정'));box.append(r)});
   s.append(box);const left=tp.prog.filter((_,i)=>!ST.prog['p'+i]).length;s.append(el('p','cap',left?`맡을 사람이 아직 없는 순서 ${left}개`:'모든 순서에 맡을 사람이 있습니다.'));return s}
 
-/* 차에 태우기. ST.ride = {이름: '차:좌석' 또는 'away'} */
+/* 차에 태우기. 갈 때 ST.ride, 올 때 ST.rideBack = {이름: '차:좌석' 또는 'away'} */
 const SEAT=['운전석','조수석','뒤 왼쪽','뒤 가운데','뒤 오른쪽'];
-const CAR={suv:{b:'M17 85C15 71 20 62 35 58L84 50C105 29 130 19 165 19C207 19 240 32 275 47L298 53C305 60 306 73 303 85L300 91H20Z',g:'M99 50C115 35 135 27 159 27V50ZM165 27C200 27 224 36 246 49L165 50Z',clad:1,r:24,y:92},
-  sedan:{b:'M14 87C13 75 21 68 40 64L92 56C118 37 143 30 173 30C212 30 241 42 268 55L300 60C308 66 308 79 304 89L298 93H20Z',g:'M107 56C126 42 146 37 167 37V56ZM172 37C206 37 229 45 250 55L172 56Z',r:22,y:94}};
-function carSvg(c,i){const k=CAR[c.kind]||CAR.sedan,wh=x=>`<circle cx="${x}" cy="${k.y}" r="${k.r+(k.clad?5:3)}" fill="#1B1C20"/><circle cx="${x}" cy="${k.y}" r="${k.r-7}" fill="#C9CDD4"/><circle cx="${x}" cy="${k.y}" r="${k.r-11}" fill="#8A909B"/><circle cx="${x}" cy="${k.y}" r="3.5" fill="#E9EBEF"/>`;
-  return H(`<svg viewBox="0 0 320 124" role="img" aria-label="파란색 ${esc(c.n)}"><defs><linearGradient id="cg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c[0]}"/><stop offset="1" stop-color="${c.c[1]}"/></linearGradient></defs><ellipse cx="160" cy="118" rx="142" ry="5" fill="#000" opacity=".1"/><path d="${k.b}" fill="url(#cg${i})"/>${k.clad?'<path d="M17 82H303L300 93H20Z" fill="#24262B"/>':''}<path d="${k.g}" fill="#17202E"/><path d="M162 58V82M${k.clad?'96 57V80M234 57V80':'100 62V84M238 62V84'}" stroke="#000" stroke-opacity=".22" fill="none"/><path d="M174 63h13M112 63h13" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M22 67l20-5-4 8-17 3z" fill="#EAF3FF"/><path d="M289 58l13 2 2 8-12-3z" fill="#D8322F"/>${wh(72)}${wh(248)}</svg>`)}
-let ridePick=null,rideDrag=false;
-const rideOf=()=>{const r=ST.ride||{},ok=new Set(ppl().filter(p=>p.on).map(p=>p.n));return Object.fromEntries(Object.entries(r).filter(([n])=>ok.has(n)))};
+let ridePick=null,rideDrag=false,trip='ride';
+const TRIPS=[['ride','갈 때','호텔로'],['rideBack','올 때','집으로']];
+const rideOf=(k=trip)=>{const r=ST[k]||{},ok=new Set(ppl().filter(p=>p.on).map(p=>p.n));return Object.fromEntries(Object.entries(r).filter(([n])=>ok.has(n)))};
 const seatOf=(r,slot)=>Object.keys(r).find(n=>r[n]===slot);
-function rideText(n){const t=TOPICS.find(t=>t.cars),v=rideOf()[n];if(!t||!v)return'';if(v==='away')return'차를 안 타고 따로 옴';const [id,s]=v.split(':'),c=t.cars.list.find(c=>c.id===id);if(!c)return'';const d=seatOf(rideOf(),id+':0');return c.n+' '+SEAT[s]+(s!=='0'&&d?', 운전 '+d:'')}
+function rideText(n,k){const t=TOPICS.find(t=>t.cars),v=rideOf(k)[n];if(!t||!v)return'';if(v==='away')return'차를 안 타고 따로 옴';const [id,s]=v.split(':'),c=t.cars.list.find(c=>c.id===id);if(!c)return'';const d=seatOf(rideOf(k),id+':0');return c.n+' '+SEAT[s]+(s!=='0'&&d?', 운전 '+d:'')}
 function ridePut(n,to){const r=rideOf(),hero=(PT()||{people:{}}).people.hero;
   if(to&&to.startsWith('car:')){const id=to.slice(4);if((r[n]||'').startsWith(id+':')){ridePick=null;render();return}
     const s=(n===hero?[4,2,1,3]:[1,2,4,3,0]).find(i=>!seatOf(r,id+':'+i));if(s==null){alert('빈자리가 없습니다. 바꿀 사람 위에 놓으면 자리를 맞바꿉니다.');return}to=id+':'+s}
   const from=r[n],was=to&&to!=='away'?seatOf(r,to):null;
   if(hero&&((n===hero&&/:0$/.test(to))||(was===hero&&/:0$/.test(from||'')))){alert(hero+'는 운전석에 앉힐 수 없습니다.');return}
   if(was&&was!==n){if(from)r[was]=from;else delete r[was]}
-  if(to)r[n]=to;else delete r[n];ST.ride=r;ridePick=null;save();render()}
+  if(to)r[n]=to;else delete r[n];ST[trip]=r;ridePick=null;save();render()}
 function rideDragOn(b,n){b.onpointerdown=e=>{if(e.button)return;const x0=e.clientX,y0=e.clientY,sc=$('scroll');let g=null,over=null,x=x0,y=y0,raf=0;
     const hit=()=>{const t=document.elementFromPoint(x,y),d=t&&t.closest('[data-slot]');if(d!==over){if(over)over.classList.remove('over');over=d;if(d)d.classList.add('over')}};
     const tick=()=>{const q=sc.getBoundingClientRect(),cb=document.querySelector('.comp'),ct=cb?cb.getBoundingClientRect().top:0,bt=ct>q.top?Math.min(ct,q.bottom):q.bottom,v=y<q.top+50?-9:y>bt-40?9:0;if(v){sc.scrollTop+=v;hit()}raf=requestAnimationFrame(tick)};
@@ -851,13 +852,16 @@ function carsView(tp){const C=tp.cars,r=rideOf(),names=ppl().filter(p=>p.on).map
     if(EDIT)d.onclick=()=>{if(ridePick&&!rideDrag)ridePut(ridePick,slot==='pool'?'':slot)};return d};
   const left=names.filter(n=>!r[n]),away=names.filter(n=>r[n]==='away'),bar=el('div','rbar');
   bar.append(el('p','',ridePick?ridePick+'님이 앉을 자리를 누르세요':EDIT?'이름을 끌어서 자리에 놓으세요. 이름을 누른 뒤 자리를 눌러도 됩니다.':left.length?'아직 '+left.length+'명의 자리를 정하는 중입니다':'모두 정해졌습니다'));
-  if(EDIT&&Object.keys(r).length){const x=el('button','','모두 내리기');x.type='button';x.onclick=()=>{if(confirm('자리를 모두 비울까요?')){ST.ride={};ridePick=null;save();render()}};bar.append(x)}
-  w.append(bar,pool('pool','아직 안 정함',left,'없음'));
-  const g=el('div','cars');C.list.forEach((c,i)=>{const s=el('section','car'),n=SEAT.filter((_,k)=>seatOf(r,c.id+':'+k)).length,h=el('h3','',c.n);s.dataset.slot='car:'+c.id;h.append(el('small','',n+'/5명'));s.append(h,carSvg(c,i));
+  if(EDIT&&Object.keys(r).length){const x=el('button','','모두 내리기');x.type='button';x.onclick=()=>{if(confirm(TRIPS.find(t=>t[0]===trip)[1]+' 자리를 모두 비울까요?')){ST[trip]={};ridePick=null;save();render()}};bar.append(x)}
+  const tb=el('div','trips');TRIPS.forEach(([k,l,to])=>{const b=el('button','',l),q=Object.keys(rideOf(k)).length;b.type='button';b.setAttribute('aria-pressed',k===trip);b.append(el('small','',to+', '+q+'/'+names.length+'명'));b.onclick=()=>{trip=k;ridePick=null;render()};tb.append(b)});
+  const oth=trip==='ride'?'rideBack':'ride',ol=TRIPS.find(t=>t[0]===oth)[1];
+  if(EDIT&&!Object.keys(r).length&&Object.keys(rideOf(oth)).length){const x=el('button','',ol+'와 똑같이');x.type='button';x.onclick=()=>{ST[trip]=rideOf(oth);ridePick=null;save();render()};bar.append(x)}
+  w.append(tb,bar,pool('pool','아직 안 정함',left,'없음'));
+  const g=el('div','cars');C.list.forEach(c=>{const s=el('section','car'),n=SEAT.filter((_,k)=>seatOf(r,c.id+':'+k)).length,h=el('h3','',c.n);s.dataset.slot='car:'+c.id;h.append(el('small','',n+'/5명'));s.append(h);if(c.img){const im=el('img');im.src=c.img;im.alt='파란색 '+c.n;im.draggable=false;s.append(im)}
     const cb=el('div','cabin');SEAT.forEach((l,k)=>{const slot=c.id+':'+k,p=seatOf(r,slot),d=el('div','seat'+(k<2?' f':'')+(p?' has':''));d.dataset.slot=slot;
       if(p){const cp=chip(p,slot);d.append(cp,el('small','',l));if(EDIT){rideDragOn(d,p);d.onclick=()=>cp.click()}}else if(EDIT){const b=el('button','put',l);b.type='button';b.setAttribute('aria-label',c.n+' '+l+', 비어 있음');b.onclick=()=>{if(ridePick)ridePut(ridePick,slot)};d.append(b)}else d.append(el('small','',l));cb.append(d)});
     s.append(cb);const dr=seatOf(r,c.id+':0');s.append(el('p','say2'+(n&&!dr?' w':''),!n?'아직 아무도 안 탔습니다':!dr?'운전할 사람이 없습니다':n===5?'자리가 다 찼습니다':'빈자리 '+(5-n)+'개'));g.append(s)});
-  w.append(g,pool('away','따로 오는 사람',away,EDIT?'기차 등으로 오면 여기에':'없음'));if(C.cap)w.append(el('p','cap',C.cap));return w}
+  w.append(g,pool('away','따로 오는 사람',away,EDIT?'기차 등으로 오면 여기에':'없음'));const cp=trip==='rideBack'&&C.capBack||C.cap;if(cp)w.append(el('p','cap',cp));return w}
 
 /* 가족사진 옷 색 고르기 */
 function dressView(tp){const w=el('div','dress'),pick=ST.dressPick;
@@ -914,11 +918,11 @@ function meView(all){const w=el('div'),me=LS.getItem('p80-me')||'',ns=workers(),
     con=Object.entries(cw).filter(([,v])=>v===me).map(([k])=>(TOPICS[0].contacts||{})[k]).filter(Boolean),
     s=tint(el('section','tile mine'),me);s.append(el('span','lbl',me+'님이 맡은 일'));
   if(con.length)s.append(el('p','','연락: '+con.map(c=>c.n+'에 '+c.how).join(', ')));
-  const rt=rideText(me);if(rt)s.append(el('p','','차: '+rt));
+  const rt=TRIPS.map(([k,l])=>{const x=rideText(me,k);return x&&l+': '+x}).filter(Boolean);rt.forEach(x=>s.append(el('p','',x)));
   if(mine.length)s.append(todoList(mine));
   if(roles.length){s.append(el('p','lbl','잔치 날 순서'));const o=el('ol');roles.forEach(r=>o.append(el('li','',r)));s.append(o)}
   if(gear.length){s.append(el('p','lbl','챙길 장비'));const o=el('ol');gear.forEach(r=>o.append(el('li','',r)));s.append(o)}
-  if(!mine.length&&!roles.length&&!gear.length&&!con.length&&!rt)s.append(el('p','','아직 맡은 일이 없습니다.'));
+  if(!mine.length&&!roles.length&&!gear.length&&!con.length&&!rt.length)s.append(el('p','','아직 맡은 일이 없습니다.'));
   const mt=TOPICS.find(t=>t.money);if(mt){const b=el('button','go','우리 가족 분담금 보기');b.type='button';b.style.cssText='margin-top:12px;border:1px solid var(--rule);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer';b.onclick=()=>go(mt.id);s.append(b)}
   w.append(s);return w}
 function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=ts.filter(x=>!isDone(x)).sort((a,b)=>ORDER.indexOf(a.when)-ORDER.indexOf(b.when))[0];
