@@ -406,6 +406,13 @@ dialog .two button{flex:1}
 .store .bd .k{font-size:13.5px;color:var(--mute)}
 .store .bd .pr{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .store .bd .pr small{font-size:13px;font-weight:600;color:var(--mute);margin-left:6px}
+.store .sz{display:grid;gap:0;border-top:1px solid var(--rule);margin-top:4px}
+.store .sz>div{display:grid;grid-template-columns:40px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px;align-items:baseline}
+.store .sz span{color:var(--mute);font-size:13px}.store .sz em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.store .th{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.store .th button{all:unset;cursor:zoom-in;display:flex;flex-direction:column;gap:4px}
+.store .th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.store .th span{font-size:12.5px;color:var(--mute);line-height:1.4}
 .store .bd .ad{font-size:13.5px;color:var(--ink);line-height:1.5}
 .store .bd .ln{display:flex;gap:8px;margin-top:auto;padding-top:6px}
 .store .bd .ln a{flex:1;text-align:center;padding:9px 6px;border:1px solid var(--rule);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
@@ -691,9 +698,11 @@ function mealView(){const ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club)
 /* 가게 카드: 사진, 대표 가격, 위치, 전화와 지도 */
 function storesView(S){const w=el('div');if(S.cap)w.append(el('p','cap',S.cap));const g=el('div','stores');
   S.rows.forEach(r=>{const c=el('article','store'),ph=el('div','ph');
-    if(r.img){const im=el('img');im.src=r.img;im.alt=r.n+' 케이크';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove()};ph.append(im);if(r.by)ph.append(el('small','',r.by))}else ph.append(el('span','','사진은 지도에서 보기'));
+    const I=r.imgs||(r.img?[{src:r.img,cap:r.n}]:[]);if(I.length){const im=el('img');im.src=I[0].src;im.style.cursor='zoom-in';im.onclick=()=>showPic(I[0].src,r.n+', '+I[0].cap);im.alt=r.n+' 케이크';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove()};ph.append(im);if(r.by)ph.append(el('small','',r.by))}else ph.append(el('span','','사진은 지도에서 보기'));
     if(r.tag)ph.append(el('mark','',r.tag));
     const bd=el('div','bd');bd.append(el('b','',r.n),el('span','k',r.kind));const pr=el('div','pr',r.price);if(r.priceN)pr.append(el('small','',r.priceN));bd.append(pr);
+    if(r.sizes){const t=el('div','sz');r.sizes.forEach(([a,b,c])=>{const x=el('div');x.append(el('b','',a),el('span','',b),el('em','',c));t.append(x)});bd.append(t)}
+    if(I.length>1){const th=el('div','th');I.forEach(p=>{const b=el('button');b.type='button';b.title=p.cap;const m=el('img');m.src=p.src;m.alt=p.cap;b.append(m,el('span','',p.cap));b.onclick=()=>showPic(p.src,r.n+', '+p.cap);th.append(b)});bd.append(th)}
     if(r.more)bd.append(el('span','k',r.more));bd.append(el('span','ad',r.addr));
     const ln=el('div','ln');if(r.tel){const a=el('a','','전화');a.href='tel:'+r.tel.replace(/[^0-9]/g,'');ln.append(a)}if(r.kakao){const a=el('a','','카톡 주문');a.href=r.kakao;a.target='_blank';a.rel='noopener';ln.append(a)}if(r.map){const a=el('a','','지도');a.href=r.map;a.target='_blank';a.rel='noopener';ln.append(a)}bd.append(ln);
     c.append(ph,bd);g.append(c)});w.append(g);return w}
