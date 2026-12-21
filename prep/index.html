@@ -675,10 +675,11 @@ function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses)
   if(sh){const it=sh.shop.items.find(x=>x.id===ST.decoPick);rows.push({n:'방 꾸미기',v:it?it.price:0,sub:it?it.short:'아직 안 고름',go:sh.id,none:!it})}
   M.items.forEach(([k,n])=>rows.push({k,n,v:+ST.cost[k]||0,none:!ST.cost[k]}));
   const total=Math.max(rows.reduce((a,r)=>a+r.v,0),0),pos=rows.filter(r=>r.v>0),posSum=pos.reduce((a,r)=>a+r.v,0)||1,P=PT();
-  if(!ST.payers)ST.payers=ppl().filter(p=>p.on&&(!P||p.n!==P.people.hero)).map(p=>p.n);
-  const payers=ST.payers.filter(n=>ppl().some(p=>p.n===n)),per=payers.length?Math.ceil(total/payers.length/1000)*1000:0;
+  const fams=P?(P.people.groups||[]).map(g=>({id:g.names[0],n:g.names[0]+'네',m:g.names,c:g.c,t:g.t})):[];
+  if(!ST.famPay)ST.famPay=fams.map(f=>f.id);
+  const payers=fams.filter(f=>ST.famPay.includes(f.id)),per=payers.length?Math.ceil(total/payers.length/1000)*1000:0;
   const top=H(`<section class="tile dark sum" style="margin-bottom:12px"><div><span class="lbl">모두 합쳐</span><div class="num">${won(total)}</div></div>
-    <div class="per"><span class="lbl">${payers.length}명이 나누면 한 사람</span><b>${payers.length?won(per):'나눌 사람을 고르세요'}</b></div>
+    <div class="per"><span class="lbl">${payers.length}가족이 나누면 한 가족</span><b>${payers.length?won(per):'나눌 가족을 고르세요'}</b></div>
     <div class="stack" role="img" aria-label="비용 구성">${pos.map((r,i)=>`<i style="width:${r.v/posSum*100}%;background:${BC[i%BC.length]}" title="${esc(r.n)}"></i>`).join('')}</div></section>`);
   w.append(top);const mv=mealView();if(mv)w.append(mv);
   const list=el('section','tile');list.append(el('span','lbl','항목'));const mr=el('div','mrows');let ci=0;
@@ -688,12 +689,12 @@ function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses)
     else{const a=el(r.go?'button':'span','amt'+(r.v<0?' neg':r.none?' no':''),r.none?'미정':(r.v<0?'− '+won(-r.v):won(r.v)));if(r.go){a.type='button';a.title=r.n+' 메뉴로 가기';a.onclick=()=>go(r.go)}row.append(a)}
     mr.append(row)});
   list.append(mr);list.append(el('p','cap','천 원 단위로 올려 나눕니다. 음료와 주류는 빠진 금액입니다.'));w.append(list);
-  w.append(el('p','lbl',EDIT?'나눠 낼 사람을 누르세요':'나눠 낼 사람'));
-  const box=el('div','bals');ppl().filter(p=>!P||p.n!==P.people.hero).forEach(p=>{const on=payers.includes(p.n),b=tint(el('button','bal'+(on?' on':'')),p.n);b.type='button';b.setAttribute('aria-pressed',on);b.disabled=!EDIT;
-    b.append(el('i','',mono(p.n)),el('span','',p.n),el('small','',on?won(per):'빠짐'));b.onclick=()=>{ST.payers=on?payers.filter(x=>x!==p.n):payers.concat(p.n);save();render()};const wr=el('div','balw');wr.append(b);box.append(wr)});
+  w.append(el('p','lbl',EDIT?'나눠 낼 가족을 누르세요':'나눠 낼 가족'));
+  const box=el('div','bals');fams.forEach(f=>{const on=ST.famPay.includes(f.id),b=el('button','bal'+(on?' on':''));b.type='button';b.style.setProperty('--c',f.c);b.style.setProperty('--t',f.t);b.setAttribute('aria-pressed',on);b.disabled=!EDIT;
+    b.append(el('i','',mono(f.id)),el('span','',f.n),el('small','',f.m.length+'명, '+(on?won(per):'빠짐')));b.title=f.m.join(', ');b.onclick=()=>{ST.famPay=on?ST.famPay.filter(x=>x!==f.id):ST.famPay.concat(f.id);save();render()};const wr=el('div','balw');wr.append(b);box.append(wr)});
   w.append(box);
-  if(payers.length){ST.paid=ST.paid||{};const pd=payers.filter(n=>ST.paid[n]).length;w.append(el('p','lbl',`낸 사람 ${pd}명 / ${payers.length}명, 모은 돈 ${won(pd*per)}`));const pw=el('div','paid');
-    payers.forEach(n=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!ST.paid[n];c.disabled=!EDIT;c.onchange=()=>{ST.paid[n]=c.checked;save();render()};if(c.checked){l.className='y';tint(l,n)}l.append(c,n,el('small','',c.checked?'냈음':'아직'));pw.append(l)});w.append(pw)}
+  if(payers.length){ST.famPaid=ST.famPaid||{};const pd=payers.filter(f=>ST.famPaid[f.id]).length;w.append(el('p','lbl',`낸 가족 ${pd} / ${payers.length}, 모은 돈 ${won(pd*per)}`));const pw=el('div','paid');
+    payers.forEach(f=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!ST.famPaid[f.id];c.disabled=!EDIT;c.onchange=()=>{ST.famPaid[f.id]=c.checked;save();render()};if(c.checked){l.className='y';l.style.setProperty('--c',f.c);l.style.setProperty('--t',f.t)}l.append(c,f.n,el('small','',c.checked?'냈음':'아직'));pw.append(l)});w.append(pw)}
   return w}
 
 /* 적어 두는 칸 */
