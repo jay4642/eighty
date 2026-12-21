@@ -554,8 +554,8 @@ function gallery(list){const g=el('div','gal');list.forEach(p=>{const f=pic(p);i
 const headN=()=>{const P=PT(),pc=ppl().filter(p=>p.on).length,min=P?P.people.min||1:1;return pc>=min?[pc,true]:[P?P.people.reserved:10,false]};
 function costOf(c,i,n){const price=c.opts[i][1],d=(c.disc||[]).find(([a,b])=>n>=a&&n<=b),pct=d?d[2]:0,full=price*n,off=Math.round(full*(100-pct)/100);return{full,pct,off,cp:Math.max(off-(c.coupon||0),0)}}
 function courseView(tp){const c=tp.courses,w=el('div'),[n,pc]=headN(),sel=ST.course,u=c.unit||'만원';
-  const box=el('div','crs');c.opts.forEach(([name,price,note],i)=>{const b=H(`<button type="button" aria-pressed="${sel===i}"><span class="lbl">${esc(name)}</span><div class="num">${price}<small>${esc(u)}</small></div><span>1인 기준${note?', '+esc(note):''}</span>${sel===i?'<mark>'+(c.fixed!=null?'확정':'골랐음')+'</mark>':''}</button>`);b.disabled=!EDIT||c.fixed!=null;b.onclick=()=>{ST.course=sel===i?undefined:i;save();render()};box.append(b)});
-  w.append(el('p','lbl',sel==null?(EDIT?'코스를 누르면 골라집니다':'아직 고르는 중입니다'):`${c.opts[sel][0]}로 ${c.fixed!=null?'확정':'정'}했습니다`),box);
+  const box=el('div','crs');c.opts.forEach(([name,price,note],i)=>{const b=H(`<button type="button" aria-pressed="${sel===i}"><span class="lbl">${esc(name)}</span><div class="num">${price}<small>${esc(u)}</small></div><span>1인 기준${note?', '+esc(note):''}</span>${sel===i?'<mark>골랐음</mark>':''}</button>`);b.disabled=!EDIT;b.onclick=()=>{if(sel===i)return;ST.course=i;save();render()};box.append(b)});
+  w.append(el('p','lbl',sel==null?(EDIT?'코스를 누르면 골라집니다':'아직 고르는 중입니다'):`${c.opts[sel][0]}로 정했습니다. 다른 코스를 누르면 비용이 모두 그 금액으로 바뀝니다`),box);
   const k=costOf(c,sel??0,n),lim=c.min&&k.off<c.min;
   const est=el('section','tile est'+(sel!=null?' has':'')),max=Math.max(...c.opts.map((_,i)=>costOf(c,i,n).full));
   est.append(H(`<span class="lbl">${pc?'참석 '+n+'명':'예약 '+n+'명'} 기준 예상 금액${k.pct?', 골드회원 '+k.pct+'% 할인':''}</span>`));
@@ -770,7 +770,7 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
   if(tp.table){if(tp.table.cap)doc.append(el('p','cap',tp.table.cap));if(tp.table.kind==='flow'){const s=el('section','tile');s.append(el('span','lbl','순서'),flow(tp.table.rows));doc.append(s)}else doc.append(tableOf(tp.table))}
   if(ts.length&&!tp.gear)doc.append(el('p','lbl','할 일'),todoList(ts.sort((a,b)=>isDone(a)-isDone(b))))}
 
-function render(){{const c=TOPICS.find(t=>t.courses);if(c&&c.courses.fixed!=null)ST.course=c.courses.fixed}const all=BASE.concat(ST.extra),dn=all.filter(isDone).length,tp=TOPICS.find(t=>t.id===cur)||TOPICS[0],doc=$('doc');if(!tp)return;
+function render(){{const c=TOPICS.find(t=>t.courses);if(c&&ST.course==null&&c.courses.pick!=null)ST.course=c.courses.pick}const all=BASE.concat(ST.extra),dn=all.filter(isDone).length,tp=TOPICS.find(t=>t.id===cur)||TOPICS[0],doc=$('doc');if(!tp)return;
   $('dd').textContent=DD;$('title').textContent=tp.id==='all'?'어머니 팔순 잔치 준비':tp.name;
   $('ptxt').textContent=`${all.length}개 중 ${dn}개 끝`;$('pbar').style.width=dn/all.length*100+'%';
   stampNow();
