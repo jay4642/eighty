@@ -218,6 +218,13 @@ button.chip[aria-pressed=true]{background:var(--c);color:#fff}
 .car h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:18px}
 .car h3 small{font-size:14px;font-weight:600;color:var(--mute)}
 .car>img{display:block;width:100%;max-width:380px;aspect-ratio:2.18;object-fit:contain;margin:6px auto 12px;user-select:none}
+.valet{display:flex;gap:14px;align-items:center;margin-top:14px;padding:14px;border-radius:16px;background:var(--soft)}
+.valet.none{background:none;border:1.5px dashed #CFCDC5;padding:12.5px}
+.valet img{flex:none;width:58px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.valet>div{flex:1;min-width:0}
+.valet span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.valet b{font-size:15.5px}.valet p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.valet input{box-sizing:border-box;width:100%;border:1px solid var(--rule);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px;background:#fff}
 .trips{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:14px;background:var(--bubble)}
 .trips button{border:0;background:none;border-radius:11px;padding:11px 8px;font:inherit;font-size:16px;font-weight:700;color:var(--mute);cursor:pointer}
 .trips button small{font-size:13px;font-weight:500;margin-left:6px}
@@ -825,6 +832,13 @@ function progView(tp){const s=el('section','tile'),box=el('div','prog');ST.prog=
 
 /* 차에 태우기. 갈 때 ST.ride, 올 때 ST.rideBack = {이름: '차:좌석' 또는 'away'} */
 const SEAT=['운전석','조수석','뒤 왼쪽','뒤 가운데','뒤 오른쪽'];
+function valetBox(c){const V=c.valet,t=((ST.valet||{})[c.id]||'').trim(),w=el('div','valet'+(V||t?'':' none')),x=el('div');
+  if(V&&V.img){const im=el('img');im.src=V.img;im.alt=V.n;im.draggable=false;w.append(im)}
+  x.append(el('span','','발렛 카드'));
+  if(V){x.append(el('b','',V.n));if(V.d)x.append(el('p','',V.d))}
+  else if(EDIT){const i=el('input');i.value=t;i.maxLength=60;i.placeholder='확인되면 카드 이름 적기';i.setAttribute('aria-label',c.n+' 발렛 카드');i.onchange=()=>{ST.valet=ST.valet||{};if(i.value.trim())ST.valet[c.id]=i.value.trim();else delete ST.valet[c.id];save();render()};x.append(i)}
+  else x.append(t?el('b','',t):el('p','','아직 확인 전'));
+  w.append(x);return w}
 let ridePick=null,rideDrag=false,trip='ride';
 const TRIPS=[['ride','갈 때','호텔로'],['rideBack','올 때','집으로']];
 const rideOf=(k=trip)=>{const r=ST[k]||{},ok=new Set(ppl().filter(p=>p.on).map(p=>p.n));return Object.fromEntries(Object.entries(r).filter(([n])=>ok.has(n)))};
@@ -860,7 +874,7 @@ function carsView(tp){const C=tp.cars,r=rideOf(),names=ppl().filter(p=>p.on).map
   const g=el('div','cars');C.list.forEach(c=>{const s=el('section','car'),n=SEAT.filter((_,k)=>seatOf(r,c.id+':'+k)).length,h=el('h3','',c.n);s.dataset.slot='car:'+c.id;h.append(el('small','',n+'/5명'));s.append(h);if(c.img){const im=el('img');im.src=c.img;im.alt='파란색 '+c.n;im.draggable=false;s.append(im)}
     const cb=el('div','cabin');SEAT.forEach((l,k)=>{const slot=c.id+':'+k,p=seatOf(r,slot),d=el('div','seat'+(k<2?' f':'')+(p?' has':''));d.dataset.slot=slot;
       if(p){const cp=chip(p,slot);d.append(cp,el('small','',l));if(EDIT){rideDragOn(d,p);d.onclick=()=>cp.click()}}else if(EDIT){const b=el('button','put',l);b.type='button';b.setAttribute('aria-label',c.n+' '+l+', 비어 있음');b.onclick=()=>{if(ridePick)ridePut(ridePick,slot)};d.append(b)}else d.append(el('small','',l));cb.append(d)});
-    s.append(cb);const dr=seatOf(r,c.id+':0');s.append(el('p','say2'+(n&&!dr?' w':''),!n?'아직 아무도 안 탔습니다':!dr?'운전할 사람이 없습니다':n===5?'자리가 다 찼습니다':'빈자리 '+(5-n)+'개'));g.append(s)});
+    s.append(cb);const dr=seatOf(r,c.id+':0');s.append(el('p','say2'+(n&&!dr?' w':''),!n?'아직 아무도 안 탔습니다':!dr?'운전할 사람이 없습니다':n===5?'자리가 다 찼습니다':'빈자리 '+(5-n)+'개'),valetBox(c));g.append(s)});
   w.append(g,pool('away','따로 오는 사람',away,EDIT?'기차 등으로 오면 여기에':'없음'));const cp=trip==='rideBack'&&C.capBack||C.cap;if(cp)w.append(el('p','cap',cp));return w}
 
 /* 가족사진 옷 색 고르기 */
