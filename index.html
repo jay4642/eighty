@@ -25,6 +25,8 @@ button,input{font:inherit}
 
 .top{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(16px,4vw,48px);font-size:14px;font-weight:700}
 .top span{display:flex;gap:10px;align-items:center}
+.top .nm{font-style:normal}.top b,.top .mini{white-space:nowrap}
+@media(max-width:440px){.top .nm{display:none}.top{padding:12px 14px}.top .mini{padding:7px 12px}}
 .top b{padding:5px 11px;border-radius:99px;background:var(--sun);color:var(--blue);font-weight:800;font-variant-numeric:tabular-nums}
 .mini{padding:8px 15px;border-radius:99px;border:1.5px solid var(--white);background:rgba(26,34,201,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--white);font-weight:700;font-size:14px;cursor:pointer}
 .dots{position:fixed;right:clamp(10px,2vw,28px);top:50%;translate:0 -50%;z-index:6;display:grid;gap:4px}
@@ -99,7 +101,7 @@ body.party{overflow:hidden}
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
-<header class="top"><span>사랑하는 엄마 이승순 <b id="dd"></b></span><span><a class="mini" href="prep/index.html" style="text-decoration:none">준비</a><button class="mini" id="go">잔치 화면</button></span></header>
+<header class="top"><span><i class="nm">사랑하는 엄마 이승순</i> <b id="dd"></b></span><span><a class="mini" href="prep/index.html" style="text-decoration:none">준비</a><button class="mini" id="go">잔치 화면</button></span></header>
 <nav class="dots" id="dots" aria-label="장 이동">
   <a href="#s1" aria-label="처음"></a><a href="#s2" aria-label="날짜와 장소"></a><a href="#s3" aria-label="그날의 흐름"></a><a href="#s4" aria-label="한 단어"></a><a href="#s5" aria-label="사진을 빛으로"></a><a href="#s7" aria-label="참석"></a>
 </nav>
@@ -133,12 +135,13 @@ body.party{overflow:hidden}
 
 <section id="s4" data-shape="엄마"><div>
   <h2>엄마에게 <b>한 단어</b>만</h2>
-  <p class="lead">네 글자까지 적으면 빛이 그 글자로 모입니다. 모인 단어는 잔치 화면에서 차례로 떠오릅니다.</p>
+  <p class="lead">네 글자까지 적고 보내기를 누르면 카톡으로 보낼 수 있습니다. 보내 주신 단어는 잔치 날 화면에 차례로 떠오릅니다.</p>
   <form class="row" id="wf">
     <input class="in" id="w" maxlength="4" required placeholder="사랑해" aria-label="엄마에게 한 단어">
     <input class="in" id="wn" maxlength="8" placeholder="보내는 사람" aria-label="보내는 사람">
     <button class="b">보내기</button>
   </form>
+  <p class="note" id="wmsg" role="status"></p>
   <div class="tags" id="words"></div>
 </div></section>
 
@@ -155,15 +158,14 @@ body.party{overflow:hidden}
 
 <section id="s7" data-shape="♥"><div>
   <h2>그날 <b>만나요</b></h2>
-  <p class="lead">이름을 적고 버튼을 눌러 주세요.</p>
-  <form class="row" id="rf">
-    <input class="in" id="rn" maxlength="12" required placeholder="예: 큰딸네 3명" aria-label="이름">
-    <button class="b" name="v" value="yes">갈게요</button>
-    <button class="b o" name="v" value="no">어려워요</button>
-  </form>
-  <ul id="who"></ul>
+  <p class="lead">가족 열 명이 함께합니다. 방은 오후 4시에 열리고, 엄마는 5시 30분까지 모시고 옵니다. 주차는 4시간까지 지원됩니다.</p>
+  <div class="act">
+    <a class="b" href="http://place.map.kakao.com/21335696" target="_blank" rel="noopener">오시는 길</a>
+    <a class="b o" href="#s4">한 단어 보내기</a>
+    <a class="b o" href="prep/index.html">준비 화면</a>
+  </div>
 </div></section>
-<footer>참석과 한 단어는 지금 각자 기기에만 저장됩니다. <a href="prep/index.html">준비 화면</a></footer>
+<footer>한 단어는 보내기를 눌러 카톡으로 모읍니다. 사진은 이 기기 안에서만 쓰입니다. <a href="prep/index.html">준비 화면</a></footer>
 
 <div class="stage" id="stage" hidden><button class="mini" id="stop">닫기</button><p id="cap"></p></div>
 
@@ -218,7 +220,10 @@ secs.forEach(s=>io.observe(s));
 /* 한 단어 */
 function drawWords(){const base=['고마워','건강','최고','♥'].map(w=>({w}));
   $('words').replaceChildren(...S.words.concat(S.words.length?[]:base).map(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.w;if(o.n){const s=document.createElement('small');s.textContent=o.n;b.append(s)}b.onclick=()=>aim({t:o.w});return b}))}
-$('wf').onsubmit=e=>{e.preventDefault();const w=$('w').value.trim().slice(0,4);if(!w)return;S.words.push({w,n:$('wn').value.trim()});save();$('w').value='';$('w').blur();drawWords();aim({t:w})};
+$('wf').onsubmit=async e=>{e.preventDefault();const w=$('w').value.trim().slice(0,4),n=$('wn').value.trim();if(!w)return;S.words=S.words.filter(o=>o.w!==w).concat({w,n});save();$('w').value='';$('w').blur();drawWords();aim({t:w});
+  const text=`엄마 팔순 잔치 화면에 넣을 한 단어: "${w}"${n?' ('+n+')':''}`,m=$('wmsg');
+  if(navigator.share){try{await navigator.share({text});m.textContent='보냈습니다. 고맙습니다.';return}catch(err){if(err.name==='AbortError'){m.textContent='보내기를 취소했습니다. 다시 누르면 보낼 수 있어요.';return}}}
+  try{await navigator.clipboard.writeText(text);m.textContent='문구를 복사했습니다. 가족 카톡방에 붙여 넣어 보내 주세요.'}catch(_){m.textContent='이 문구를 카톡으로 보내 주세요: '+text}};
 drawWords();
 
 /* 사진 */
@@ -226,10 +231,6 @@ $('pick').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;$('unpick').hidden=false;aim({img})};im.src=URL.createObjectURL(f)};
 $('unpick').onclick=()=>{img=null;$('unpick').hidden=true;$('file').value='';aim({t:'사진'})};
 
-/* 참석 */
-function drawWho(){$('who').replaceChildren(...S.rsvp.map(r=>{const li=document.createElement('li');li.textContent=r.n;if(r.v==='no')li.className='no';return li}))}
-$('rf').onsubmit=e=>{e.preventDefault();const n=$('rn').value.trim(),v=e.submitter?e.submitter.value:'yes';if(!n)return;S.rsvp=S.rsvp.filter(r=>r.n!==n).concat({n,v});save();$('rn').value='';$('rn').blur();drawWho();aim({t:v==='yes'?'♥':'ㅠㅠ'})};
-drawWho();
 
 /* 캘린더 */
 $('ics').onclick=()=>{const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//palsun//KO','BEGIN:VEVENT','UID:palsun-20270205@family','DTSTAMP:20261218T000000Z','DTSTART:20270205T090000Z','DTEND:20270205T120000Z','SUMMARY:엄마 팔순 잔치','LOCATION:웨스틴조선부산 셔블 (부산 해운대구 동백로 67)','DESCRIPTION:방은 오후 4시부터. 주차 4시간 지원.','END:VEVENT','END:VCALENDAR'].join('\r\n');

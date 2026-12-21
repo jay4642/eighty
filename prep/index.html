@@ -204,6 +204,14 @@ body.edit .todo label{cursor:pointer}
 body.isdirty #pub{background:#D9531E}
 .cg{display:flex;align-items:center;gap:10px;margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--rule)}
 .tile.c7 .todo em{display:none}
+.gback{margin-top:18px;font-size:14px}.gback a{color:var(--mute)}
+.cg select{flex:none;max-width:110px}
+.cg .own{flex:none;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--c,#eee);color:var(--t,#222)}
+.me{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;align-items:center}
+.me>span{font-size:14px;color:var(--mute);margin-right:4px}
+.me button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.me button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mine{margin-bottom:18px}.mine ol{margin:8px 0 0;padding-left:20px;line-height:1.7;font-size:15px}
 .cg:first-of-type{border-top:0;padding-top:4px}
 .cg div{flex:1;min-width:0}.cg b{display:block;font-size:15.5px}.cg small{font-size:13px;color:var(--mute)}
 .cg a,.cg button{flex:none;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;text-decoration:none;cursor:pointer}
@@ -498,13 +506,14 @@ dialog .two button{flex:1}
   </header>
   <div class="gate" id="gate" hidden><div>
     <h2>준비 상황</h2>
-    <p>가족에게 받은 비밀번호를 넣으면 열립니다.</p>
+    <p>가족에게 받은 비밀번호를 넣으면 열립니다. 모르면 가족 카톡방에서 물어봐 주세요.</p>
     <form id="gf">
       <input class="field" id="gpw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password" required>
       <label class="keep"><input type="checkbox" id="keep" checked>이 기기에서 기억하기</label>
       <button class="go">열기</button>
     </form>
     <p class="msg" id="gmsg" role="status"></p>
+    <p class="gback"><a href="../index.html">잔치 사이트로 돌아가기</a></p>
   </div></div>
   <div class="scroll" id="scroll"><article class="doc" id="doc"></article></div>
   <div class="comp">
@@ -570,7 +579,7 @@ function todoList(list){const ul=el('ul','todo');list.forEach(t=>{const li=el('l
     const l=el('label');l.htmlFor=c.id;l.append(el('b','',t.t));if(!isDone(t)&&WHEN[t.when]){l.append(el('em',t.when==='now'?'hot':'',WHEN[t.when]));if(t.call)l.append(el('em','','전화로'))}if(t.n)l.append(el('small','',t.n));
     li.append(c,l);
     if(t.ro)c.disabled=true;
-    const wv=t.ro?t.who:ST.who[t.id];
+    const wv=t.ro?t.who:ST.who[t.id]||(!EDIT&&t.to&&(ST.cwho||{})[t.to])||'';
     if(EDIT&&!t.ro){const w=el('select','who'+(wv?' set':''));w.append(new Option('담당',''));const ns=workers();if(wv&&!ns.includes(wv))ns.push(wv);ns.forEach(n=>w.append(new Option(n,n)));w.value=wv||'';if(wv)tint(w,wv);
       w.setAttribute('aria-label',t.t+' 담당');w.onchange=()=>{ST.who[t.id]=w.value;save();render()};li.append(w)}
     else if(wv)li.append(tint(el('span','who ro set',wv),wv));
@@ -737,11 +746,11 @@ function storesView(S){const w=el('div');if(S.cap)w.append(el('p','cap',S.cap));
     const ln=el('div','ln');if(r.ask){const b=el('button','','문의 문구 복사');b.type='button';b.title=r.ask;b.onclick=async()=>{try{await navigator.clipboard.writeText(r.ask);b.textContent='복사했습니다'}catch(_){prompt('아래 문구를 길게 눌러 복사하세요',r.ask)}setTimeout(()=>b.textContent='문의 문구 복사',2500)};ln.append(b)}if(r.tel){const a=el('a','','전화');a.href='tel:'+r.tel.replace(/[^0-9]/g,'');ln.append(a)}if(r.kakao){const a=el('a','','카톡 주문');a.href=r.kakao;a.target='_blank';a.rel='noopener';ln.append(a)}if(r.map){const a=el('a','','지도');a.href=r.map;a.target='_blank';a.rel='noopener';ln.append(a)}bd.append(ln);
     if(S.pick&&EDIT){const b=el('button','go'+(on?' on':''),on?'고른 곳 취소':'여기로 정하기');b.type='button';b.onclick=()=>{ST[S.pick]=on?undefined:r.n;save();render()};bd.append(b)}
     c.append(ph,bd);g.append(c)});w.append(g);return w}
-function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club),sh=TOPICS.find(t=>t.stores&&t.stores.pick),rows=[];ST.cost=ST.cost||{};
+function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club),PK=TOPICS.filter(t=>t.stores&&t.stores.pick),pickOf=t=>t.stores.rows.find(x=>x.n===ST[t.stores.pick]),rows=[];ST.cost=ST.cost||{};
   if(ct){const c=ct.courses,i=ST.course??(c.opts.length-1),n=headN()[0],k=costOf(c,i,n);rows.push({n:'식사비',v:k.off*1e4,sub:`${n}명, ${c.opts[i][0]}${ST.course==null?' 기준, 코스는 아직 안 고름':''}${k.pct?', '+k.pct+'% 할인 뒤':''}`,go:ct.id})}
   if(cl){rows.push({n:'클럽 조선 연회비',v:cl.club.fee*1e4,sub:ST.clubWho?ST.clubWho+' 이름으로 가입':'가입할 사람은 아직 안 정함',go:cl.id});rows.push({n:'금액 할인권',v:-cl.club.coupon*1e4,sub:'식사비에 쓰면 빠지는 금액',go:cl.id})}
-  if(sh){const it=sh.stores.rows.find(x=>x.n===ST[sh.stores.pick]);rows.push({n:sh.name,v:it?it.v||0:0,sub:it?it.n+(it.vN?', '+it.vN:''):'업체는 아직 안 고름',go:sh.id,none:!it})}
-  M.items.forEach(([k,n])=>rows.push({k,n,v:+ST.cost[k]||0,none:!ST.cost[k]}));
+  PK.forEach(t=>{const it=pickOf(t);if(it)rows.push({n:t.name,v:it.v||0,sub:it.n+(it.vN?', '+it.vN:''),go:t.id});else if(!M.items.some(([,n])=>n===t.name))rows.push({n:t.name,v:0,sub:'아직 안 고름',go:t.id,none:true})});
+  M.items.forEach(([k,n])=>{const t=PK.find(t=>t.name===n);if(t&&pickOf(t))return;rows.push({k,n,v:+ST.cost[k]||0,none:!ST.cost[k],sub:t?'고르면 저절로 들어갑니다':''})});
   const total=Math.max(rows.reduce((a,r)=>a+r.v,0),0),pos=rows.filter(r=>r.v>0),posSum=pos.reduce((a,r)=>a+r.v,0)||1,P=PT();
   const fams=P?(P.people.groups||[]).map(g=>({id:g.names[0],n:g.names[0]+'네',m:g.names,c:g.c,t:g.t})):[];
   if(!ST.famPay)ST.famPay=fams.map(f=>f.id);
@@ -788,6 +797,7 @@ function dressView(tp){const w=el('div','dress'),pick=ST.dressPick;
 function overview(doc,all,dn){const now=all.filter(t=>t.when==='now'&&!isDone(t)),remain=all.length-dn,calls=now.length&&now.every(t=>t.call),d=Math.max(days,0);
   if(!EDIT&&UPDATED)doc.append(el('p','upd',when(UPDATED)+'에 올린 내용입니다'));
   doc.append(H(`<p class="say">${TODAY?'오늘이 잔치날입니다. 남은 일 <b>'+remain+'개</b>.':`잔치까지 <b>${d}일</b>, 할 일 <b>${remain}개</b>가 남았습니다.`}${now.length?` 그중 <mark>${now.length}개</mark>는 지금 바로 할 일입니다.`:' 급한 일은 없습니다.'}</p>`));
+  doc.append(meView(all));
   const g=el('div','bento'),why=TOPICS[0].why||{},nk=['w1','d1','day'].find(k=>all.some(t=>t.when===k&&!isDone(t)));
   if(TODAY){const dy=TOPICS.find(t=>t.timeline),s=el('section','tile today');s.append(el('span','lbl','오늘 시간표'));if(dy)s.append(timeline(dy.timeline));
     const dl=all.filter(t=>t.when==='day');if(dl.length){s.append(el('p','lbl','오늘 할 일'),todoList(dl.sort((a,b)=>isDone(a)-isDone(b))))}g.append(s)}
@@ -804,7 +814,10 @@ function overview(doc,all,dn){const now=all.filter(t=>t.when==='now'&&!isDone(t)
   const nc=grp.filter(x=>x.k).length;a.append(el('span','lbl',`지금 할 일 ${now.length}개${nc?', 연락 '+nc+'번이면 '+grp.filter(x=>x.k).reduce((s,x)=>s+x.ts.length,0)+'개가 끝':''}`));
   if(!now.length)a.append(el('p','','급한 일은 없습니다'));
   grp.forEach(x=>{const c=CT[x.k],h=el('div','cg'),d=el('div');d.append(el('b','',c?c.n:'직접 할 일'),el('small','',c?`${c.how} 한 번에 ${x.ts.length}가지`:`${x.ts.length}가지`));h.append(d);
-    if(c&&c.tel){const l=el('a','',c.how==='문자'?'문자':'전화');l.href=(c.how==='문자'?'sms:':'tel:')+c.tel.replace(/[^0-9]/g,'');h.append(l)}
+    const cw=c?(ST.cwho||{})[x.k]:'';
+    if(c&&EDIT){const sel=el('select','who'+(cw?' set':''));sel.append(new Option('담당',''));const ns=workers();if(cw&&!ns.includes(cw))ns.push(cw);ns.forEach(n=>sel.append(new Option(n,n)));sel.value=cw||'';if(cw)tint(sel,cw);sel.setAttribute('aria-label',c.n+' 연락 담당');sel.onchange=()=>{ST.cwho=ST.cwho||{};if(sel.value)ST.cwho[x.k]=sel.value;else delete ST.cwho[x.k];save();render()};h.append(sel)}
+    else if(cw)h.append(tint(el('span','own',cw+' 담당'),cw));
+    if(c&&c.tel&&(EDIT||!cw)){const l=el('a','',c.how==='문자'?'문자':'전화');l.href=(c.how==='문자'?'sms:':'tel:')+c.tel.replace(/[^0-9]/g,'');h.append(l)}
     if(c&&c.go){const b=el('button','','자세히');b.type='button';b.onclick=()=>go(c.go);h.append(b)}
     a.append(h,todoList(x.ts))});
   g.append(a,whoTile(all));
@@ -821,6 +834,21 @@ function overview(doc,all,dn){const now=all.filter(t=>t.when==='now'&&!isDone(t)
     t=H(`<button class="tile c5 tbtn"><span class="lbl">코스</span><div class="num mid">${sel==null?'고르는 중':esc(c.opts[sel][0].replace(' 코스',''))}</div><span>${sel==null?c.opts.map(o=>esc(o[0].replace(' 코스',''))).join('과 ')+' 중에서':`${n}명 기준 약 ${k.off}${esc(u)}${k.pct?', '+k.pct+'% 할인 뒤':''}`}</span></button>`);t.onclick=()=>go(ct.id);g.append(t)}
   doc.append(g)}
 
+function meView(all){const w=el('div'),me=LS.getItem('p80-me')||'',ns=workers(),bar=el('div','me');bar.append(el('span','','내 일만 보기'));
+  ns.forEach(n=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',n===me);b.onclick=()=>{LS.setItem('p80-me',n===me?'':n);render()};bar.append(b)});w.append(bar);
+  if(!me||!ns.includes(me))return w;
+  const cw=ST.cwho||{},mine=all.filter(t=>!isDone(t)&&(ST.who[t.id]===me||(!ST.who[t.id]&&t.to&&cw[t.to]===me))).sort((a,b)=>ORDER.indexOf(a.when)-ORDER.indexOf(b.when)),
+    pt=TOPICS.find(t=>t.prog),roles=pt?pt.prog.map(([tm,n],i)=>(ST.prog||{})['p'+i]===me?hl(tm)+' '+n:null).filter(Boolean):[],
+    gt=TOPICS.find(t=>t.gear),gear=gt?gearList(gt).filter(g=>g.who===me&&!g.ok).map(g=>g.n):[],
+    con=Object.entries(cw).filter(([,v])=>v===me).map(([k])=>(TOPICS[0].contacts||{})[k]).filter(Boolean),
+    s=tint(el('section','tile mine'),me);s.append(el('span','lbl',me+'님이 맡은 일'));
+  if(con.length)s.append(el('p','','연락: '+con.map(c=>c.n+'에 '+c.how).join(', ')));
+  if(mine.length)s.append(todoList(mine));
+  if(roles.length){s.append(el('p','lbl','잔치 날 순서'));const o=el('ol');roles.forEach(r=>o.append(el('li','',r)));s.append(o)}
+  if(gear.length){s.append(el('p','lbl','챙길 장비'));const o=el('ol');gear.forEach(r=>o.append(el('li','',r)));s.append(o)}
+  if(!mine.length&&!roles.length&&!gear.length&&!con.length)s.append(el('p','','아직 맡은 일이 없습니다.'));
+  const mt=TOPICS.find(t=>t.money);if(mt){const b=el('button','go','우리 가족 분담금 보기');b.type='button';b.style.cssText='margin-top:12px;border:1px solid var(--rule);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer';b.onclick=()=>go(mt.id);s.append(b)}
+  w.append(s);return w}
 function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=ts.filter(x=>!isDone(x)).sort((a,b)=>ORDER.indexOf(a.when)-ORDER.indexOf(b.when))[0];
   if(tp.lead)doc.append(H(`<p class="h2">${esc(tp.lead[0])} <em>${esc(tp.lead[1]||'')}</em></p>`));
   if(tp.warn)doc.append(H(`<section class="tile warm" style="margin-bottom:16px"><span class="lbl">${esc(tp.warn[0])}</span><p style="font-size:15px;font-weight:500;line-height:1.6">${esc(tp.warn[1])}</p></section>`));
