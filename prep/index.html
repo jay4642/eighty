@@ -140,6 +140,18 @@ select.who{width:auto;max-width:7.5em;cursor:pointer;appearance:none;padding:3px
 .mrow small{display:block;font-size:13px;color:var(--mute)}
 .mrow .amt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
 .mrow .amt.neg{color:#0E9F7E}
+.wf{margin-top:10px}
+.wf>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+.wf>div:first-child{border-top:0}
+.wf b{font-weight:700}.wf small{display:block;font-size:13px;color:var(--mute)}
+.wf .v{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.wf .v.m{color:#0E9F7E}.wf .v.p{color:#C2410C}
+.wf em{grid-column:1/-1;position:relative;height:10px;border-radius:5px;background:var(--side);margin-top:6px}
+.wf em i{position:absolute;top:0;bottom:0;border-radius:5px}
+.wf .sub{background:var(--side);margin:4px -12px;padding:12px;border-radius:12px;border:0}
+.wf .sub+div{border-top:0}
+.wf .tot{border-top:2px solid var(--ink)}
+.wf .tot .v{font-size:20px}
 .mrow .amt.no{color:#B5B3AB;font-weight:600}
 .mrow input{width:8.5em;padding:6px 10px;border:1px solid var(--rule);border-radius:10px;text-align:right;font:inherit;font-weight:700}
 .mrow button{all:unset;cursor:pointer;color:var(--link);font-size:13px}
@@ -637,9 +649,29 @@ function whoTile(all){const s=el('section','tile c5'),gt=TOPICS.find(t=>t.gear),
   return s}
 
 /* 비용과 분담 (원 단위) */
+/* 식사비를 정가부터 회원 연회비와 할인권까지 단계별로 */
+function mealView(){const ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club);if(!ct)return null;
+  const c=ct.courses,i=ST.course??(c.opts.length-1),n=headN()[0],k=costOf(c,i,n),C=cl?cl.club:null,u=c.unit||'만원',m=x=>x+u;
+  const st=[{t:'정가',s:n+'명 × '+c.opts[i][0],d:k.full,c:'#1F1F1D'}];
+  if(k.pct)st.push({t:'골드회원 할인 '+k.pct+'%',s:'음료와 주류는 할인 안 됨',d:k.off-k.full,c:'#0E9F7E'});
+  if(C&&C.coupon)st.push({t:'금액 할인권',s:(C.couponNote?C.couponNote+'. ':'')+'나눠 쓰거나 잔액 환급 안 됨',d:k.cp-k.off,c:'#0E9F7E'});
+  st.push({t:'식당에 내는 식사비',s:'음료와 케이크는 빠짐',sub:1});
+  if(C)st.push({t:'클럽 조선 골드 연회비',s:(ST.clubWho?ST.clubWho+' 이름으로 가입':'가입할 사람은 아직 안 정함')+', 1년',d:C.fee,c:'#C2410C'});
+  st.push({t:C?'식사비와 연회비 합계':'식사비 합계',s:'',tot:1});
+  let run=0;const rows=st.map(x=>{const a=run;if(x.d!=null)run+=x.d;return Object.assign(x,{a,b:run})}),mx=Math.max(...rows.map(r=>Math.max(r.a,r.b)),1);
+  const s=el('section','tile');s.append(el('span','lbl','식사비 자세히'));const box=el('div','wf');
+  rows.forEach(r=>{const d=el('div',r.sub?'sub':r.tot?'tot':''),nm=el('div');nm.append(el('b','',r.t));if(r.s)nm.append(el('small','',r.s));
+    const v=r.d==null?m(r.b):(r.d<0?'− '+m(-r.d):(r.c==='#C2410C'?'+ ':'')+m(r.d));d.append(nm,el('span','v'+(r.d<0?' m':r.c==='#C2410C'?' p':''),v));
+    const bar=el('em'),f=el('i'),lo=r.d==null?0:Math.min(r.a,r.b),hi=r.d==null?r.b:Math.max(r.a,r.b);f.style.left=lo/mx*100+'%';f.style.width=Math.max((hi-lo)/mx*100,.8)+'%';f.style.background=r.c||'#1F1F1D';bar.append(f);d.append(bar);box.append(d)});
+  s.append(box);
+  if(C){const total=k.cp+C.fee,diff=total-k.full,alt=Math.min(k.off,Math.max(k.full-C.coupon,0));
+    s.append(el('p','cap',diff>0?`회원 가입 없이 정가로 내면 ${m(k.full)}입니다. 가입하면 ${m(diff)} 더 들지만 ${C.perks||'숙박권과 콜키지'} 혜택이 생깁니다.`:`회원 가입 없이 정가로 내면 ${m(k.full)}입니다. 가입하면 ${m(-diff)} 아끼고 ${C.perks||'숙박권과 콜키지'} 혜택도 생깁니다.`));
+    s.append(el('p','cap',`할인과 할인권을 함께 쓸 수 있는지는 식당에 확인 전입니다. 함께 못 쓰면 더 유리한 쪽 하나만 써서 식당에 ${m(alt)}, 연회비까지 ${m(alt+C.fee)}입니다.`))}
+  if(c.min)s.append(el('p','cap',k.off>=c.min?`할인 뒤 ${m(k.off)}이라 최소 조건 ${m(c.min)}을 넘습니다.`:`할인 뒤 ${m(k.off)}이라 최소 조건 ${m(c.min)}보다 적습니다.`));
+  return s}
 function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses),cl=TOPICS.find(t=>t.club),sh=TOPICS.find(t=>t.shop),rows=[];ST.cost=ST.cost||{};
   if(ct){const c=ct.courses,i=ST.course??(c.opts.length-1),n=headN()[0],k=costOf(c,i,n);rows.push({n:'식사비',v:k.off*1e4,sub:`${n}명, ${c.opts[i][0]}${ST.course==null?' 기준, 코스는 아직 안 고름':''}${k.pct?', '+k.pct+'% 할인 뒤':''}`,go:ct.id})}
-  if(cl&&ST.clubWho){rows.push({n:'클럽 조선 연회비',v:cl.club.fee*1e4,sub:ST.clubWho+' 이름으로 가입',go:cl.id});rows.push({n:'금액 할인권',v:-cl.club.coupon*1e4,sub:'식사비에 쓰면 빠지는 금액',go:cl.id})}
+  if(cl){rows.push({n:'클럽 조선 연회비',v:cl.club.fee*1e4,sub:ST.clubWho?ST.clubWho+' 이름으로 가입':'가입할 사람은 아직 안 정함',go:cl.id});rows.push({n:'금액 할인권',v:-cl.club.coupon*1e4,sub:'식사비에 쓰면 빠지는 금액',go:cl.id})}
   if(sh){const it=sh.shop.items.find(x=>x.id===ST.decoPick);rows.push({n:'방 꾸미기',v:it?it.price:0,sub:it?it.short:'아직 안 고름',go:sh.id,none:!it})}
   M.items.forEach(([k,n])=>rows.push({k,n,v:+ST.cost[k]||0,none:!ST.cost[k]}));
   const total=Math.max(rows.reduce((a,r)=>a+r.v,0),0),pos=rows.filter(r=>r.v>0),posSum=pos.reduce((a,r)=>a+r.v,0)||1,P=PT();
@@ -648,7 +680,7 @@ function moneyView(tp){const M=tp.money,w=el('div'),ct=TOPICS.find(t=>t.courses)
   const top=H(`<section class="tile dark sum" style="margin-bottom:12px"><div><span class="lbl">모두 합쳐</span><div class="num">${won(total)}</div></div>
     <div class="per"><span class="lbl">${payers.length}명이 나누면 한 사람</span><b>${payers.length?won(per):'나눌 사람을 고르세요'}</b></div>
     <div class="stack" role="img" aria-label="비용 구성">${pos.map((r,i)=>`<i style="width:${r.v/posSum*100}%;background:${BC[i%BC.length]}" title="${esc(r.n)}"></i>`).join('')}</div></section>`);
-  w.append(top);
+  w.append(top);const mv=mealView();if(mv)w.append(mv);
   const list=el('section','tile');list.append(el('span','lbl','항목'));const mr=el('div','mrows');let ci=0;
   rows.forEach(r=>{const row=el('div','mrow'),dot=el('i');dot.style.background=r.v>0?BC[(ci++)%BC.length]:'transparent';const nm=el('div');nm.append(el('b','',r.n));if(r.sub)nm.append(el('small','',r.sub));row.append(dot,nm);
     if(r.k&&EDIT){const inp=el('input');inp.type='text';inp.inputMode='numeric';inp.placeholder='금액';inp.value=ST.cost[r.k]?Number(ST.cost[r.k]).toLocaleString('ko-KR'):'';inp.setAttribute('aria-label',r.n+' 금액, 원');
