@@ -517,6 +517,19 @@ dialog .two button{flex:1}
 .crs button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .crs button[disabled]{cursor:default}
 .crs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dishes{margin:0 0 20px}
+.dhead,.drow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.dhead{position:sticky;top:0;z-index:2;background:#fff;padding:10px 0;border-bottom:1.5px solid var(--ink)}
+.dhead b{font-size:17px;color:var(--mute)}.dhead b.on{color:var(--ink)}
+.drow{padding:12px 0;border-bottom:1px solid var(--rule)}
+.drow>p{grid-column:1/-1;margin:0 0 8px;font-size:14px;color:var(--mute)}
+.drow>p i{font-style:normal;font-weight:700;color:var(--ink);margin-right:7px}
+.dish{all:unset;box-sizing:border-box;cursor:zoom-in;display:flex;gap:14px;align-items:center;min-width:0;border-radius:16px}
+.dish:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.dish img{flex:none;width:132px;height:104px;object-fit:cover;border-radius:14px;background:var(--soft)}
+.dish span{min-width:0}.dish b{display:block;font-size:16.5px;line-height:1.35}
+.dish small{display:block;font-size:13.5px;line-height:1.45;color:var(--mute);margin-top:3px}
+@media(max-width:700px){.dish{flex-direction:column;align-items:stretch;gap:8px}.dish img{width:100%;height:auto;aspect-ratio:4/3}}
 .crs .num{font-size:56px}
 .crs button>span{font-weight:600}
 .crs button[aria-pressed=true]>span{color:#B9B7AE}
@@ -659,9 +672,15 @@ function gallery(list){const g=el('div','gal');list.forEach(p=>{const f=pic(p);i
 /* 코스 고르기와 예상 금액: 참석 인원이 바뀌면 같이 바뀜 */
 const headN=()=>{const P=PT(),pc=ppl().filter(p=>p.on).length,min=P?P.people.min||1:1;return pc>=min?[pc,true]:[P?P.people.reserved:10,false]};
 function costOf(c,i,n){const price=c.opts[i][1],d=(c.disc||[]).find(([a,b])=>n>=a&&n<=b),pct=d?d[2]:0,full=price*n,off=Math.round(full*(100-pct)/100);return{full,pct,off,cp:Math.max(off-(c.coupon||0),0)}}
+/* 두 코스를 나오는 순서대로 나란히: rows=[단계, [이름,설명,사진], [이름,설명,사진]] */
+function dishView(c){const D=c.dishes,w=el('section','dishes'),sel=ST.course,cell=(d,i)=>{const b=H(`<button type="button" class="dish${sel===i?' on':''}" aria-label="${esc(d[0])} 크게 보기"><img alt="" loading="lazy" referrerpolicy="no-referrer"><span><b>${esc(d[0])}</b>${d[1]?`<small>${esc(d[1])}</small>`:''}</span></button>`),im=b.querySelector('img');im.onerror=()=>im.remove();im.src=D.base+d[2]+'?small400';b.onclick=()=>showPic(D.base+d[2],d[0]);return b};
+  w.append(H(`<div class="dhead">${c.opts.map((o,i)=>`<b class="${sel===i?'on':''}">${esc(o[0])}</b>`).join('')}</div>`));
+  D.rows.forEach(([step,...ds],n)=>{const r=el('div','drow');r.append(H(`<p><i>${n+1}</i>${esc(step)}</p>`));ds.forEach((d,i)=>r.append(cell(d,i)));w.append(r)});
+  if(D.cap)w.append(el('p','cap',D.cap));return w}
 function courseView(tp){const c=tp.courses,w=el('div'),[n,pc]=headN(),sel=ST.course,u=c.unit||'만원';
   const box=el('div','crs');c.opts.forEach(([name,price,note],i)=>{const b=H(`<button type="button" aria-pressed="${sel===i}"><span class="lbl">${esc(name)}</span><div class="num">${price}<small>${esc(u)}</small></div><span>1인 기준${note?', '+esc(note):''}</span>${sel===i?'<mark>골랐음</mark>':''}</button>`);b.onclick=()=>{if(sel===i)return;ST.course=i;if(EDIT)save();render()};box.append(b)});
   w.append(el('p','lbl',sel==null?(EDIT?'코스를 누르면 골라집니다':'아직 고르는 중입니다'):EDIT?`${c.opts[sel][0]}로 정했습니다. 다른 코스를 누르면 비용이 모두 그 금액으로 바뀝니다`:`${c.opts[sel][0]} 기준으로 보는 중입니다. 다른 코스를 누르면 이 화면의 비용이 그 금액으로 바뀝니다`),box);
+  if(c.dishes)w.append(dishView(c));
   const k=costOf(c,sel??0,n),lim=c.min&&k.off<c.min;
   const est=el('section','tile est'+(sel!=null?' has':'')),max=Math.max(...c.opts.map((_,i)=>costOf(c,i,n).full));
   est.append(H(`<span class="lbl">${pc?'참석 '+n+'명':'예약 '+n+'명'} 기준 예상 금액${k.pct?', 골드회원 '+k.pct+'% 할인':''}</span>`));
