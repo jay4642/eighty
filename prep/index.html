@@ -851,9 +851,10 @@ function meView(all){const w=el('div'),me=LS.getItem('p80-me')||'',ns=workers(),
   w.append(s);return w}
 function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=ts.filter(x=>!isDone(x)).sort((a,b)=>ORDER.indexOf(a.when)-ORDER.indexOf(b.when))[0];
   if(tp.lead)doc.append(H(`<p class="h2">${esc(tp.lead[0])} <em>${esc(tp.lead[1]||'')}</em></p>`));
-  if(tp.warn)doc.append(H(`<section class="tile warm" style="margin-bottom:16px"><span class="lbl">${esc(tp.warn[0])}</span><p style="font-size:15px;font-weight:500;line-height:1.6">${esc(tp.warn[1])}</p></section>`));
-  const MF=tp.mediaFirst;
-  if(MF){if(tp.stores)doc.append(storesView(tp.stores));[].concat(tp.table||[]).forEach(tb=>{if(tb.cap)doc.append(el('p','cap',tb.cap));doc.append(tableOf(tb))});if(tp.compare)doc.append(compare(tp.compare))}
+  const MF=tp.mediaFirst,warnBox=()=>{if(tp.warn)doc.append(H(`<section class="tile warm" style="margin-bottom:16px"><span class="lbl">${esc(tp.warn[0])}</span><p style="font-size:15px;font-weight:500;line-height:1.6">${esc(tp.warn[1])}</p></section>`));};
+  const tbl=tb=>{if(tb.cap)doc.append(el('p','cap',tb.cap));if(tb.kind==='flow'){const s=el('section','tile');s.append(el('span','lbl','순서'),flow(tb.rows));doc.append(s)}else{const t=tableOf(tb);if(tb.wide){const sc=el('div','tscroll');sc.append(t);doc.append(sc)}else doc.append(t)}};
+  if(!MF)warnBox();
+  if(MF){if(tp.stores)doc.append(storesView(tp.stores));warnBox();[].concat(tp.table||[]).forEach(tbl);if(tp.compare)doc.append(compare(tp.compare))}
   if(tp.people)doc.append(peopleView(tp));
   if(tp.courses)doc.append(courseView(tp));
   if(tp.gear)doc.append(gearView(tp));
@@ -870,7 +871,7 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
   (tp.facts||[]).forEach(([k,v,big])=>f.append(H(`<section class="tile"><span class="lbl">${esc(k)}</span>${big?`<div class="num mid">${esc(big)}</div>`:''}<p>${/^0\d{1,2}-\d{3,4}-\d{4}$/.test(v)?`<a href="tel:${esc(v)}">${esc(v)}</a>`:k==='주소'?`<a href="https://map.kakao.com/link/search/${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</p></section>`)));
   if(f.children.length)doc.append(f);
   if(tp.compare&&!MF)doc.append(compare(tp.compare));
-  const TB=MF?[]:[].concat(tp.table||[]),tbl=tb=>{if(tb.cap)doc.append(el('p','cap',tb.cap));if(tb.kind==='flow'){const s=el('section','tile');s.append(el('span','lbl','순서'),flow(tb.rows));doc.append(s)}else{const t=tableOf(tb);if(tb.wide){const sc=el('div','tscroll');sc.append(t);doc.append(sc)}else doc.append(t)}};
+  const TB=MF?[]:[].concat(tp.table||[]);
   TB.filter(t=>t.first).forEach(tbl);
   if(tp.stores&&!MF)doc.append(storesView(tp.stores));
   if(tp.bars){if(tp.bars.cap)doc.append(el('p','cap',tp.bars.cap));doc.append(bars(tp.bars))}
