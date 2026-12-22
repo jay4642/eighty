@@ -198,6 +198,8 @@ select.who{width:auto;max-width:7.5em;cursor:pointer;appearance:none;padding:3px
 .pc .nm:focus,.min input:focus{outline:2px solid var(--link);outline-offset:2px}
 .pc .rm{all:unset;cursor:pointer;display:block;margin-top:10px;font-size:14px;color:#B3401C;text-decoration:underline;width:fit-content}
 .pc .rm:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.pst{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.pst input{border:1px solid var(--rule);border-radius:10px;padding:6px 10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.pst input:focus{outline:2px solid var(--link);outline-offset:2px}
 .pend{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--mute)}.pend.over{color:#B3401C}
 .pseg{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--bubble)}
 .pbar .pseg button{border:0;border-radius:9px;padding:7px 14px;color:var(--mute)}
@@ -893,7 +895,7 @@ function formView(tp){const s=el('section','tile'),F=(ST.form=ST.form||{})[tp.id
 /* 추가한 카드는 ST.progAdd=[{id:'a…',n,min}], 바꾼 시간(분)은 ST.progMin={k:분} */
 const hmin=t=>Math.round(hm(t)*60),hstr=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 const progIds=tp=>[...tp.prog.map((_,i)=>i),...(ST.progAdd||[]).map(a=>a.id)];
-function progList(tp){const P=tp.prog,all=progIds(tp),o=[...new Set((ST.progOrder||[]).filter(i=>all.includes(i)))],ord=[...o,...all.filter(i=>!o.includes(i))];let at=hmin(P[0][0]);
+function progList(tp){const P=tp.prog,all=progIds(tp),o=[...new Set((ST.progOrder||[]).filter(i=>all.includes(i)))],ord=[...o,...all.filter(i=>!o.includes(i))];let at=hmin(ST.progStart||tp.progStart||P[0][0]);
   return ord.map(i=>{const a=typeof i==='string'&&ST.progAdd.find(x=>x.id===i),k=a?i:'p'+i,min=(ST.progMin||{})[k]||(a?a.min:i+1<P.length?hmin(P[i+1][0])-hmin(P[i][0]):tp.progLast||10),r={i,k,a,min,n:a?a.n:P[i][1],note:a?'':P[i][2],c:all.indexOf(i),tm:hstr(at),end:hstr(at+min)};at+=min;return r})}
 function progSet(ord){const d=progIds(TOPICS.find(t=>t.prog));if(ord.every((x,i)=>x===d[i]))delete ST.progOrder;else ST.progOrder=ord;save();render()}
 function progEndText(tp,L){const e=L[L.length-1].end,over=tp.progEnd&&hmin(e)>hmin(tp.progEnd);return[hl(e)+'에 끝납니다.'+(over?` 방은 ${hl(tp.progEnd)}까지 쓸 수 있으니 시간을 ${hmin(e)-hmin(tp.progEnd)}분 줄여 주세요.`:''),over]}
@@ -911,6 +913,7 @@ function progDrag(h,card,box){h.onpointerdown=e=>{if(e.button)return;e.preventDe
 function progShow(id,btn){const c=document.querySelector('.pc[data-i="'+id+'"]');if(!c)return;c.scrollIntoView({block:'center'});if(btn){let b=c.querySelector('.'+btn);if(b.disabled)b=c.querySelector('.mv:not(:disabled)');b.focus({preventScroll:true})}}
 function progView(tp){const cols=progCols(),w=el('div'),box=el('div','pcs c'+cols),L=progList(tp);ST.prog=ST.prog||{};ST.ment=ST.ment||{};
   const left=L.filter(r=>!ST.prog[r.k]).length,bar=el('div','pbar');bar.append(el('p','',(EDIT?'점 여섯 개를 끌거나 화살표를 누르면 순서가 바뀌고, 시각은 저절로 다시 맞춰집니다. ':'')+(left?`맡을 사람이 아직 없는 순서 ${left}개.`:'모든 순서에 맡을 사람이 있습니다.')));
+  if(EDIT){const lb=el('label','pst','시작'),q=el('input'),d=()=>String(hstr(hmin(ST.progStart||tp.progStart||tp.prog[0][0]))).padStart(5,'0');q.type='time';q.value=d();q.setAttribute('aria-label','행사 시작 시각');q.onchange=()=>{if(!q.value){q.value=d();return}if(q.value===(tp.progStart||''))delete ST.progStart;else ST.progStart=q.value;retime()};lb.append(q);bar.append(lb)}
   if(EDIT&&ST.progOrder){const b=el('button','','처음 순서로');b.type='button';b.onclick=()=>{if(confirm('순서를 처음대로 되돌릴까요? 멘트와 맡을 사람은 그대로 있습니다.'))progSet(progIds(tp))};bar.append(b)}
   if(tp.ment&&cols<5){const all=L.every(r=>mentOpen.has(r.i)),b=el('button','',all?'멘트 모두 가리기':'멘트 모두 보기');b.type='button';b.onclick=()=>{L.forEach(r=>all?mentOpen.delete(r.i):mentOpen.add(r.i));render()};bar.append(b)}
   const seg=el('div','pseg');seg.setAttribute('role','group');seg.setAttribute('aria-label','가로로 보는 카드 수');[1,3,5].forEach(x=>{const b=el('button','',x+'개');b.type='button';b.setAttribute('aria-pressed',x===cols);b.setAttribute('aria-label','가로로 '+x+'개씩 보기');b.onclick=()=>{LS.setItem('p80-cols',x);render()};seg.append(b)});bar.append(seg);
