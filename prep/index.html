@@ -517,6 +517,16 @@ dialog .two button{flex:1}
 .crs button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .crs button[disabled]{cursor:default}
 .crs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ment{margin:28px 0 20px}
+.ment article{padding:20px 0;border-top:1px solid var(--rule)}
+.ment h3{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:18px;font-weight:700;margin:0 0 4px}
+.ment h3 time{color:var(--mute);font-weight:600;font-size:15px}.ment h3 small{font-size:14px;font-weight:600;color:var(--mute)}
+.ment .cue{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mute)}
+.ment .read p{margin:0 0 .7em;font-size:19px;line-height:1.7;max-width:36em;word-break:keep-all}
+.ment mark{background:var(--warm);color:inherit;border-radius:4px;padding:0 3px}
+.ment textarea{box-sizing:border-box;display:block;width:100%;border:1px solid var(--rule);border-radius:14px;padding:14px 16px;font:inherit;font-size:17px;line-height:1.7;background:#fff;color:var(--ink);resize:none;overflow:hidden;word-break:keep-all}
+.ment textarea:focus{outline:2px solid var(--link);outline-offset:1px}
+.ment .back{all:unset;cursor:pointer;margin-top:8px;font-size:14px;color:var(--mute);text-decoration:underline}
 .dishes{margin:0 0 20px}
 .dhead,.drow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .dhead{position:sticky;top:0;z-index:2;background:#fff;padding:10px 0;border-bottom:1.5px solid var(--ink)}
@@ -849,6 +859,16 @@ function progView(tp){const s=el('section','tile'),box=el('div','prog');ST.prog=
     else r.append(wv?tint(el('span','who ro set',wv),wv):el('span','who ro','미정'));box.append(r)});
   s.append(box);const left=tp.prog.filter((_,i)=>!ST.prog['p'+i]).length;s.append(el('p','cap',left?`맡을 사람이 아직 없는 순서 ${left}개`:'모든 순서에 맡을 사람이 있습니다.'));return s}
 
+/* 사회 멘트: 초안은 tp.ment[순서]={cue,t}, 고친 글은 ST.ment['p'+순서]. [ ]는 채울 곳 */
+function mentView(tp){const s=el('section','ment');ST.ment=ST.ment||{};s.append(el('p','lbl','사회 멘트'));if(tp.mentCap)s.append(el('p','cap',tp.mentCap));
+  tp.prog.forEach(([tm,n],i)=>{const m=tp.ment[i];if(!m)return;const k='p'+i,cur=ST.ment[k]??m.t,wv=(ST.prog||{})[k],a=el('article');
+    a.append(H(`<h3><time>${esc(hl(tm))}</time>${esc(n)}${wv?`<small>${esc(wv)}</small>`:''}</h3>`));if(m.cue)a.append(el('p','cue',m.cue));
+    if(EDIT){const t=el('textarea');t.value=cur;t.maxLength=1500;t.setAttribute('aria-label',n+' 멘트');const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+4+'px'};t.oninput=fit;requestAnimationFrame(fit);
+      t.onchange=()=>{const v=t.value.trim();if(!v||v===m.t)delete ST.ment[k];else ST.ment[k]=v;save();render()};a.append(t);
+      if(ST.ment[k]!=null){const b=el('button','back','처음 초안으로 되돌리기');b.type='button';b.onclick=()=>{if(!confirm('고친 멘트를 지우고 처음 초안으로 되돌릴까요?'))return;delete ST.ment[k];save();render()};a.append(b)}}
+    else a.append(H(`<div class="read">${cur.split(/\n+/).map(x=>`<p>${esc(x).replace(/\[[^\]]*\]/g,'<mark>$&</mark>')}</p>`).join('')}</div>`));
+    s.append(a)});return s}
+
 /* 차에 태우기. 갈 때 ST.ride, 올 때 ST.rideBack = {이름: '차:좌석' 또는 'away'} */
 const SEAT=['운전석','조수석','뒤 왼쪽','뒤 가운데','뒤 오른쪽'];
 function valetBox(c){const V=c.valet,t=((ST.valet||{})[c.id]||'').trim(),w=el('div','valet'+(V||t?'':' none')),x=el('div');
@@ -972,6 +992,7 @@ function topicView(doc,tp){const ts=tasksOf(tp),dn=ts.filter(isDone).length,nx=t
   if(tp.money)doc.append(moneyView(tp));
   if(tp.form)doc.append(formView(tp));
   if(tp.prog)doc.append(progView(tp));
+  if(tp.ment)doc.append(mentView(tp));
   if(tp.dress)doc.append(dressView(tp));
   if(tp.shop)doc.append(shopView(tp));
   if(tp.pics){const g=gallery(tp.pics);if(g)doc.append(g)}
