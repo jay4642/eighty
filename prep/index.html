@@ -1003,7 +1003,7 @@ function overview(doc,all,dn){const now=all.filter(t=>t.when==='now'&&!isDone(t)
   const g=el('div','bento'),why=TOPICS[0].why||{},nk=['w1','d1','day'].find(k=>all.some(t=>t.when===k&&!isDone(t)));
   if(TODAY){const dy=TOPICS.find(t=>t.timeline),s=el('section','tile today');s.append(el('span','lbl','오늘 시간표'));if(dy)s.append(timeline(dy.timeline));
     const dl=all.filter(t=>t.when==='day');if(dl.length){s.append(el('p','lbl','오늘 할 일'),todoList(dl.sort((a,b)=>isDone(a)-isDone(b))))}g.append(s)}
-  const top=H(`<section class="tile dark top"><div><span class="lbl">잔치까지</span><div class="num">${TODAY?'오늘':d+'<small>일</small>'}</div><span class="when">2027년 2월 5일 금요일 저녁 6시</span></div>
+  const top=H(`<section class="tile dark top"><div><span class="lbl">잔치까지</span><div class="num">${TODAY?'오늘':d+'<small>일</small>'}</div><span class="when">2027년 2월 5일 금요일 오후 5시</span></div>
     <div class="pr"><span class="lbl">끝낸 일</span><b>${dn}<small> / ${all.length}</small></b><span class="meter"><i style="width:${dn/all.length*100}%"></i></span>
     <span class="lbl">다음 마감</span>${nk?`<b>${WHEN[nk].replace('까지','')} <small>${dt(DATES[nk])}</small></b><p>${esc(why[nk]||'')} 할 일 ${all.filter(t=>t.when===nk&&!isDone(t)).length}개</p>`:'<b>없음</b>'}</div></section>`);
   const C=TOPICS[0].cal;if(C){const cb=el('div','cal'),ic=el('button','','아이폰 캘린더에 넣기'),gl=el('a','','구글 캘린더에 넣기');ic.type='button';
